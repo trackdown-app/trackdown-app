@@ -4,6 +4,7 @@
 <dict>
     <key>com.apple.developer.associated-domains</key>
     <array>
+        <string>applinks:www.trackdown.nl</string>
         <string>applinks:trackdown.nl</string>
     </array>
     <key>com.apple.developer.devicecheck.appattest-environment</key>
