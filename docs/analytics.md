@@ -31,10 +31,10 @@ App-only events:
 | --- | --- | --- |
 | `$screen` | `$screen_name`, `network` | The topmost screen changes, including back navigation and sheet dismissal |
 | `network_changed` | `from_network`, `network` | The chosen network actually changes |
-| `network_notify_requested` | `network` | Notify me is tapped for an upcoming network |
+| `network_notify_requested` | `network` | Notify me is tapped to turn it on for an upcoming network, whether or not notifications are allowed |
 | `how_to_play_opened` | `network` | How to play becomes the topmost screen |
 
-Screen names are `playing`, `archive`, `choose_network`, `results`, `how_to_play`, `statistics` and `privacy`. Network and screen values are enums, so free-form text cannot enter these events. Full How to play content and Statistics remain separate tickets.
+Screen names are `playing`, `archive`, `choose_network`, `results`, `how_to_play`, `statistics`, `privacy` and `notifications`. Network and screen values are enums, so free-form text cannot enter these events. Full How to play content and Statistics remain separate tickets.
 
 The iOS result button uses `UIActivityViewController` because `ShareLink` has no completion callback. Only a successful completion sends `result_shared`; the Copy activity maps to `copied`, other activities to `shared`.
 

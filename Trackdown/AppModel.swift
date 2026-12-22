@@ -40,6 +40,9 @@ final class AppModel {
     /// Keeps the server's record of this device, for push notifications, up to date.
     let deviceRegistrar: DeviceRegistrar
 
+    /// What the player wants to be notified about.
+    let notifications: NotificationSettings
+
     /// Every game on the device.
     let games: GameStore
 
@@ -79,6 +82,7 @@ final class AppModel {
         ) {
             UIApplication.shared.registerForRemoteNotifications()
         }
+        notifications = NotificationSettings(registrar: deviceRegistrar)
         self.games = games
         self.networkChoice = networkChoice
         playing = PlayingModel(
@@ -168,7 +172,7 @@ final class AppModel {
 
     /// The network picker, with the current network checked.
     func chooseNetwork() -> ChooseNetworkModel {
-        ChooseNetworkModel(current: network, store: games)
+        ChooseNetworkModel(current: network, store: games, notifications: notifications)
     }
 
     /// Switches the game to `network` and goes back to its playing screen.

@@ -14,6 +14,8 @@ public enum PlayingDestination: Sendable, Hashable, Identifiable {
     case chooseNetwork
     /// Usage data preferences, also opened by the consent status toast.
     case privacy
+    /// Notification preferences.
+    case notifications
     /// The Solved (or Missed) sheet of a finished game.
     case solved(GameKey)
 
@@ -27,6 +29,8 @@ public enum PlayingDestination: Sendable, Hashable, Identifiable {
         case .statistics: TrackdownIcon.statistics.title
         case .chooseNetwork: Text("Choose network", bundle: .module, comment: "Title of the network picker.")
         case .privacy: Text("Privacy", bundle: .module, comment: "Title of the privacy settings screen.")
+        case .notifications:
+            Text("Notifications", bundle: .module, comment: "Title of the notification settings screen.")
         case .solved: Text("Results", bundle: .module, comment: "Title of the sheet with a finished game's results.")
         }
     }

@@ -3,6 +3,7 @@
     import DesignSystem
     import GameCore
     import GameScreens
+    import Notifications
     import SwiftUI
 
     /// Offline, isolated screen fixtures for accessibility UI tests. Never included in release builds.
@@ -72,7 +73,11 @@
             case "privacy":
                 PrivacyView(settings: fixture.settings)
             case "how-to-play":
-                HowToPlaySheet(settings: fixture.settings, network: .nl)
+                HowToPlaySheet(settings: fixture.settings, notifications: fixture.notifications, network: .nl)
+            case "notifications":
+                NotificationsView(settings: fixture.notifications)
+            case "notifications-off":
+                NotificationsView(settings: fixture.deniedNotifications)
             case "consent":
                 TrackdownColor.background.consentPrompt(isPresented: true) { _ in }
             default:
@@ -91,17 +96,40 @@
         // Keep model identity stable when their observable store changes during loading.
         lazy var results = ResultsModel(key: key, store: store, service: service)
         lazy var archive = ArchiveModel(network: .nl, store: store, service: service)
-        lazy var networks = ChooseNetworkModel(current: .nl, store: store)
+        lazy var networks = ChooseNetworkModel(current: .nl, store: store, notifications: notifications)
         lazy var playing = PlayingModel(network: .nl, store: store, service: service)
+        lazy var notifications = makeNotifications(.allowed)
+        lazy var deniedNotifications = makeNotifications(.denied)
+        private let defaults: UserDefaults
 
         init() {
             store = GameStore(service: service, storage: AccessibilityStorage())
-            let defaults = UserDefaults(suiteName: "AccessibilityFixtures")!
+            defaults = UserDefaults(suiteName: "AccessibilityFixtures")!
             defaults.removePersistentDomain(forName: "AccessibilityFixtures")
             settings = AnalyticsSettings(
                 configuration: AnalyticsConfiguration(projectToken: "", host: URL(string: "https://trackdown.nl")!),
                 defaults: defaults)
         }
+
+        private func makeNotifications(_ permission: NotificationPermission) -> NotificationSettings {
+            NotificationSettings(
+                registrar: DeviceRegistrar(
+                    environment: .development, server: URL(string: "https://trackdown.nl")!,
+                    service: AccessibilityDeviceService(), defaults: defaults, requestToken: {}),
+                authorizer: AccessibilityAuthorizer(fixed: permission), defaults: defaults)
+        }
+    }
+
+    private struct AccessibilityAuthorizer: NotificationAuthorizer {
+        let fixed: NotificationPermission
+
+        func permission() async -> NotificationPermission { fixed }
+        func request() async throws {}
+    }
+
+    private nonisolated struct AccessibilityDeviceService: DeviceService {
+        func register(_ registration: DeviceRegistration) async throws {}
+        func remove(token: String) async throws {}
     }
 
     private nonisolated struct AccessibilityStorage: GameStorage {

@@ -40,11 +40,16 @@ struct RootView: View {
                     NavigationStack {
                         PrivacyView(settings: model.analyticsSettings) { self.destination = nil }
                     }
+                case .notifications:
+                    NavigationStack {
+                        NotificationsView(settings: model.notifications) { self.destination = nil }
+                    }
                 case .archive, .chooseNetwork:
                     // The sidebar or the stack, and a popover or the stack: never a sheet.
                     EmptyView()
                 case .howToPlay:
-                    HowToPlaySheet(settings: model.analyticsSettings, network: model.network)
+                    HowToPlaySheet(
+                        settings: model.analyticsSettings, notifications: model.notifications, network: model.network)
                 case .statistics:
                     StatisticsScreen(model: model.statistics())
                 }
@@ -59,6 +64,20 @@ struct RootView: View {
                 destination = .howToPlay
                 hasSeenHowToPlay = true
             }
+            // Only a finished game has results, so the first time they close is after the first finished game.
+            .onChange(of: destination) { previous, destination in
+                guard case .solved = previous, destination == nil else { return }
+                Task {
+                    guard await model.notifications.askAfterFinishedGame(), self.destination == nil else { return }
+                    // Allowed, but nothing is on yet: the player chooses what to get.
+                    self.destination = .notifications
+                }
+            }
+            // At launch too, and again whenever the app comes back: the permission may have changed in Settings.
+            .task(id: scenePhase) {
+                guard scenePhase == .active else { return }
+                await model.notifications.refresh()
+            }
             // Loads and restores today's game, then picks up the next puzzle at `nextPuzzleAt` while the app is open.
             .task(id: model.network) {
                 await model.games.followRollover(network: model.network)
@@ -70,17 +89,17 @@ struct RootView: View {
                     _ = try? await model.games.rolloverIfNeeded(network: model.network)
                     // Also the retry after a failed call, and the weekly refresh. After the puzzle, because App Attest
                     // sends one call at a time.
-                    await model.deviceRegistrar.sync()
+                    await model.notifications.sync()
                 }
             }
             // At launch and when the network changes, again after the puzzle: `nil` until the network's puzzle is loaded.
             .onChange(of: model.games.today[model.network]?.network) { _, network in
                 guard network != nil else { return }
-                Task { await model.deviceRegistrar.sync() }
+                Task { await model.notifications.sync() }
             }
             .task {
                 for await _ in NotificationCenter.default.notifications(named: .NSSystemTimeZoneDidChange) {
-                    await model.deviceRegistrar.sync()
+                    await model.notifications.sync()
                 }
             }
             .onChange(of: showsSidebar) { _, showsSidebar in
@@ -219,6 +238,7 @@ struct RootView: View {
             case .howToPlay: return .screenViewed(.howToPlay, network: model.network)
             case .statistics: return .screenViewed(.statistics, network: model.network)
             case .privacy: return .screenViewed(.privacy, network: model.network)
+            case .notifications: return .screenViewed(.notifications, network: model.network)
             case .archive, .chooseNetwork: break
             }
         }
@@ -251,7 +271,7 @@ extension RootView {
             } else {
                 model.path.append(.privacy)
             }
-        case .howToPlay, .statistics, .solved: self.destination = destination
+        case .howToPlay, .statistics, .notifications, .solved: self.destination = destination
         }
     }
 
@@ -289,7 +309,7 @@ extension RootView {
         case .solved: [.fraction(0.75), .large]
         case .howToPlay: [.medium, .large]
         case .statistics: [.fraction(0.6), .large]
-        case .privacy, .archive, .chooseNetwork: [.large]
+        case .privacy, .notifications, .archive, .chooseNetwork: [.large]
         }
     }
 }

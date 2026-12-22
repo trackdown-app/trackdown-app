@@ -1,5 +1,6 @@
 import Foundation
 import GameCore
+import Notifications
 import Observation
 
 extension UpcomingNetwork {
@@ -65,14 +66,17 @@ public final class ChooseNetworkModel {
     /// Each network's current streak, once loaded.
     public private(set) var streaks: [Network: Int] = [:]
 
-    /// The networks still to come the player asked to hear about, this launch.
-    public private(set) var notified: Set<UpcomingNetwork> = []
+    /// The network whose Notify me needs notifications turned on in the Settings app first. Set until the player
+    /// dismisses the alert about it.
+    public var blockedNetwork: UpcomingNetwork?
 
     @ObservationIgnored private let store: GameStore
+    @ObservationIgnored private let notifications: NotificationSettings
 
-    public init(current: Network, store: GameStore) {
+    public init(current: Network, store: GameStore, notifications: NotificationSettings) {
         self.current = current
         self.store = store
+        self.notifications = notifications
     }
 
     /// Loads every network's streak. Best effort: a network whose record cannot be loaded shows no
@@ -102,9 +106,22 @@ public final class ChooseNetworkModel {
     /// Whether nothing matches ``query``.
     public var isEmpty: Bool { networks.isEmpty && upcoming.isEmpty }
 
-    /// The player asked to hear when `network` comes out.
-    public func notify(_ network: UpcomingNetwork) {
-        notified.insert(network)
+    /// Whether the player hears when `network` comes out.
+    public func isNotified(_ network: UpcomingNetwork) -> Bool {
+        notifications.isOn(.upcoming(network))
+    }
+
+    /// The player asked to hear when `network` comes out, or no longer wants to. Asks for permission the first time;
+    /// when it was refused before, sets ``blockedNetwork`` instead.
+    public func setNotified(_ isNotified: Bool, for network: UpcomingNetwork) async {
+        if isNotified {
+            await notifications.refresh()
+            guard notifications.permission != .denied else {
+                blockedNetwork = network
+                return
+            }
+        }
+        await notifications.set(.upcoming(network), on: isNotified)
     }
 
     private func matches(name: String, code: String, detail: String) -> Bool {

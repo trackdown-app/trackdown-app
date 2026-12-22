@@ -36,6 +36,10 @@ public final class DeviceRegistrar {
     private let requestToken: () -> Void
     private let logger = Logger(subsystem: "nl.trackdown.Trackdown", category: "notifications")
 
+    /// Whether the system lets the app show notifications. While it does not, the next ``sync()`` removes the device
+    /// from the server; ``topics`` stay stored, and are registered again once it does.
+    var isAllowed = true
+
     /// This launch's token. Never read from storage: Apple may have replaced it since.
     private var token: String?
     private var isSyncing = false
@@ -107,7 +111,7 @@ public final class DeviceRegistrar {
     }
 
     private func update() async throws {
-        let topics = topics
+        let topics = isAllowed ? self.topics : []
         guard !topics.isEmpty || record != nil else { return }
         guard let token else {
             requestToken()

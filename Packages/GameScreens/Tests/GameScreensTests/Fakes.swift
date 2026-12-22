@@ -1,5 +1,6 @@
 import Foundation
 import GameCore
+import Notifications
 import Synchronization
 
 /// A ``PuzzleService`` with one puzzle, a fixed mystery station and a small station list.
@@ -96,6 +97,32 @@ final class FakePuzzleService: PuzzleService {
     private func trip(from station: StationCode) -> [TripStep] {
         station == answer ? [] : [.ride(train: "IC", minutes: 30)]
     }
+}
+
+/// The system's notification permission, with the answer the player will give to the prompt.
+@MainActor
+final class FakeAuthorizer: NotificationAuthorizer {
+    private var current: NotificationPermission
+    private let answer: NotificationPermission
+    private(set) var requests = 0
+
+    init(_ current: NotificationPermission, answer: NotificationPermission = .allowed) {
+        self.current = current
+        self.answer = answer
+    }
+
+    func permission() async -> NotificationPermission { current }
+
+    func request() async throws {
+        requests += 1
+        current = answer
+    }
+}
+
+/// Accepts every device and forgets it.
+struct FakeDeviceService: DeviceService {
+    func register(_ registration: DeviceRegistration) async throws {}
+    func remove(token: String) async throws {}
 }
 
 /// Keeps games in memory.

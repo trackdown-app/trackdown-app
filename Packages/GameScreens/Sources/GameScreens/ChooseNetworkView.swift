@@ -65,6 +65,23 @@ public struct ChooseNetworkView: View {
             prompt: Text("Search countries", bundle: .module, comment: "Placeholder of the network search field.")
         )
         .task { await model.load() }
+        .alert(
+            String(
+                localized: "Notifications are off", bundle: .module,
+                comment: "Heading when the system does not let the app send notifications."),
+            item: $model.blockedNetwork
+        ) { _ in
+            OpenNotificationSettingsButton()
+            Button(role: .cancel) {
+            } label: {
+                Text("Cancel", bundle: .module, comment: "Dismisses the alert that notifications are off.")
+            }
+        } message: { network in
+            Text(
+                "Turn them on for Trackdown in the Settings app to hear when \(network.name) comes out.",
+                bundle: .module,
+                comment: "Alert after Notify me. The argument is a country, such as Germany.")
+        }
     }
 
     private var header: some View {
@@ -91,9 +108,10 @@ public struct ChooseNetworkView: View {
                 .accessibilityAddTraits(.isHeader)
             NetworkGroup {
                 ForEach(model.upcoming) { network in
-                    UpcomingRowView(network: network, isNotified: model.notified.contains(network)) {
-                        model.notify(network)
-                        onNotify(network)
+                    let isNotified = model.isNotified(network)
+                    UpcomingRowView(network: network, isNotified: isNotified) {
+                        if !isNotified { onNotify(network) }
+                        Task { await model.setNotified(!isNotified, for: network) }
                     }
                 }
             }
@@ -216,7 +234,7 @@ private struct NetworkRowView: View {
     }
 }
 
-/// A network still to come, with its Notify me button.
+/// A network still to come, with its Notify me button. Tapping it again turns the notification off.
 private struct UpcomingRowView: View {
     let network: UpcomingNetwork
     let isNotified: Bool
@@ -261,7 +279,7 @@ private struct UpcomingRowView: View {
                 .contentShape(.capsule)
             }
             .buttonStyle(.plain)
-            .disabled(isNotified)
+            .accessibilityAddTraits(isNotified ? .isSelected : [])
             .accessibilityLabel(
                 isNotified
                     ? Text(
