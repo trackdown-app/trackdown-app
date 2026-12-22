@@ -88,6 +88,16 @@
                ReferencedContainer = "container:Packages/GameScreens">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "NotificationsTests"
+               BuildableName = "NotificationsTests"
+               BlueprintName = "NotificationsTests"
+               ReferencedContainer = "container:Packages/Notifications">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

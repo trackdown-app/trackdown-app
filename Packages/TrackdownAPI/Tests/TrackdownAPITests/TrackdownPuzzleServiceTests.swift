@@ -524,4 +524,28 @@ struct PuzzleServiceErrorTests {
         try await ServiceCall.guess.run(service)
         #expect(await transport.sent.count == 2)
     }
+
+    @Test(
+        "A rate limited read does not hold up a guess",
+        arguments: [ServiceCall.today, .stations, .puzzles],
+        [
+            MockResponse.apiError("rate_limited", status: 429, headers: [.retryAfter: "30"]),
+            MockResponse(status: 429, headers: [.retryAfter: "30"]),
+        ])
+    func readLimitIsSeparate(call: ServiceCall, response: MockResponse) async throws {
+        let transport = MockTransport(
+            response,
+            .json(
+                #"{"network":"nl","number":1,"guess":"ut","correct":true,"steps":[],"totalMinutes":0,"earlierTrips":[]}"#
+            )
+        )
+        let service = TrackdownPuzzleService.test(transport)
+
+        await #expect(throws: PuzzleServiceError.rateLimited(retryAfter: .seconds(30))) {
+            try await call.run(service)
+        }
+        try await ServiceCall.guess.run(service)
+
+        #expect(await transport.sent.count == 2)
+    }
 }

@@ -1,11 +1,13 @@
 import Analytics
 import Foundation
+import Notifications
 import TrackdownAPI
 
 /// Build-time settings read from Info.plist, which gets them from the xcconfig files in `Config/`.
 struct AppConfiguration: Equatable {
     var api: APIConfiguration
     var analytics: AnalyticsConfiguration
+    var apsEnvironment: APSEnvironment
 
     static func fromMainBundle() -> AppConfiguration {
         fromInfoDictionary(Bundle.main.infoDictionary ?? [:])
@@ -25,8 +27,19 @@ struct AppConfiguration: Equatable {
                 host: url(for: "PostHogHost", in: info),
                 environment: analyticsEnvironment(in: info),
                 appVersion: appVersion
-            )
+            ),
+            apsEnvironment: apsEnvironment(in: info)
         )
+    }
+
+    private static func apsEnvironment(in info: [String: Any]) -> APSEnvironment {
+        guard let value = info["TrackdownAPSEnvironment"] as? String, let environment = APSEnvironment(rawValue: value)
+        else {
+            preconditionFailure(
+                "Info.plist key TrackdownAPSEnvironment must be development or production. Check Config/*.xcconfig."
+            )
+        }
+        return environment
     }
 
     private static func analyticsEnvironment(in info: [String: Any]) -> AnalyticsEnvironment {

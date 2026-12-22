@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct TrackdownApp: App {
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
+
     // Keep live state shared by windows, while fixture launches avoid production storage and analytics.
     @State private var model: AppModel? =
         Self.accessibilityScreen == nil ? AppModel(configuration: .fromMainBundle()) : nil
@@ -29,13 +31,19 @@ struct TrackdownApp: App {
                 if let screen = Self.accessibilityScreen {
                     AccessibilityFixtureView(screen: screen)
                 } else if let model {
-                    RootView().environment(model)
+                    rootView(model)
                 }
             #else
                 if let model {
-                    RootView().environment(model)
+                    rootView(model)
                 }
             #endif
         }
+    }
+
+    private func rootView(_ model: AppModel) -> some View {
+        RootView()
+            .environment(model)
+            .onAppear { appDelegate.deviceRegistrar = model.deviceRegistrar }
     }
 }

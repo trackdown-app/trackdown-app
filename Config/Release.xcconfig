@@ -13,5 +13,8 @@ TRACKDOWN_API_BASE_URL = https:/$()/www.trackdown.nl
 // Sent as the `environment` property on every event.
 POSTHOG_ENVIRONMENT = production
 
+// The `aps-environment` entitlement, also sent with the device token so the server picks the matching APNs host.
+TRACKDOWN_APS_ENVIRONMENT = production
+
 // Last, so local values override everything above. `#include?` skips a missing file.
 #include? "Secrets.xcconfig"

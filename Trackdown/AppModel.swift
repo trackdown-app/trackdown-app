@@ -1,8 +1,10 @@
 import Analytics
 import GameCore
 import GameScreens
+import Notifications
 import Observation
 import TrackdownAPI
+import UIKit
 
 /// A screen pushed onto the main navigation stack.
 enum Route: Hashable {
@@ -35,6 +37,9 @@ final class AppModel {
     /// Where puzzles, stations and trips come from.
     let service: TrackdownPuzzleService
 
+    /// Keeps the server's record of this device, for push notifications, up to date.
+    let deviceRegistrar: DeviceRegistrar
+
     /// Every game on the device.
     let games: GameStore
 
@@ -63,9 +68,17 @@ final class AppModel {
         self.configuration = configuration
         let analyticsSettings = AnalyticsSettings(configuration: configuration.analytics)
         self.analyticsSettings = analyticsSettings
-        let service = TrackdownPuzzleService(apiConfiguration: configuration.api)
+        // One client for every call: App Attest signs them in order per client.
+        let client = Client(apiConfiguration: configuration.api)
+        let service = TrackdownPuzzleService(client: client)
         let games = GameStore(service: service)
         self.service = service
+        deviceRegistrar = DeviceRegistrar(
+            environment: configuration.apsEnvironment, server: configuration.api.baseURL,
+            service: TrackdownDeviceService(client: client), networkChoice: networkChoice
+        ) {
+            UIApplication.shared.registerForRemoteNotifications()
+        }
         self.games = games
         self.networkChoice = networkChoice
         playing = PlayingModel(
