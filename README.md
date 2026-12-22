@@ -86,8 +86,12 @@ See [docs/ios-standards.md](docs/ios-standards.md) for concurrency, SwiftUI, tes
 
 ### Universal links
 
-The app declares `applinks:trackdown.nl` and handles HTTPS links to `/{network}` and
-`/{network}/archief/{number}`, with an optional `/en` prefix. Unknown paths open
+The app declares `applinks:www.trackdown.nl` and `applinks:trackdown.nl` and handles HTTPS
+links on both hosts to `/{network}` and `/{network}/archief/{number}`, with an optional
+`/en`, `/de` or `/fr` prefix. The site lives on `www`: the bare domain answers every
+request, `apple-app-site-association` included, with a `308` to `www`, and Apple does
+not follow redirects when it fetches that file. So `www` is the domain that actually
+verifies; the bare one stays declared in case the redirect goes away. Unknown paths open
 today's puzzle on the current network. Missing archive puzzles or a failed archive
 lookup leave the app on today's puzzle in the requested network.
 

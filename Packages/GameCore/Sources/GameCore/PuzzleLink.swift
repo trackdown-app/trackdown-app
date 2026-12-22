@@ -7,7 +7,7 @@ public enum PuzzleLink: Sendable, Equatable {
 
     /// Ignores URLs outside the associated website. Query strings and fragments do not affect routing.
     public init?(url: URL) {
-        guard url.scheme?.lowercased() == "https", url.host()?.lowercased() == "trackdown.nl",
+        guard url.scheme?.lowercased() == "https", let host = url.host()?.lowercased(), Self.hosts.contains(host),
             url.port == nil || url.port == 443
         else { return nil }
 
@@ -31,6 +31,9 @@ public enum PuzzleLink: Sendable, Equatable {
             self = .today(nil)
         }
     }
+
+    /// The website's hosts. The site lives on `www`; the bare domain redirects there, but older links may still use it.
+    static let hosts: Set<String> = ["www.trackdown.nl", "trackdown.nl"]
 
     /// The website's language prefixes: `/en`, `/de` and `/fr`.
     static let languagePrefixes: Set<Substring> = ["en", "de", "fr"]
