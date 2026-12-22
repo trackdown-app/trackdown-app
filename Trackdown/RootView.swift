@@ -67,6 +67,13 @@ struct RootView: View {
                 guard phase == .active else { return }
                 // A suspended app misses the rollover; catch up when it comes back.
                 Task { _ = try? await model.games.rolloverIfNeeded(network: model.network) }
+                // Also the retry after a failed call, and the weekly refresh.
+                Task { await model.deviceRegistrar.sync() }
+            }
+            .task {
+                for await _ in NotificationCenter.default.notifications(named: .NSSystemTimeZoneDidChange) {
+                    await model.deviceRegistrar.sync()
+                }
             }
             .onChange(of: showsSidebar) { _, showsSidebar in
                 // The popover needs the wide display; a narrow one shows the picker on the stack instead.

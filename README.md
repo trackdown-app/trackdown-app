@@ -74,6 +74,7 @@ Packages/
   DesignSystem/       Design tokens and Liquid Glass components
   GameScreens/        Game screens and their models (Playing, Results, Statistics, Choose network, Archive)
   Analytics/          Analytics protocol on top of PostHog
+  Notifications/      Push notification topics, and keeping the device registered with the server
 ```
 
 Feature code goes in a package. The app target only builds the configuration and passes it to the packages.
@@ -100,7 +101,24 @@ authorize the signed app's application identifier (website issue #94), and the
 Associated Domains capability on the signing profile. Verify cold and warm launches
 with a signed device build after that website configuration is deployed.
 
-`Config/Debug.xcconfig` and `Config/Release.xcconfig` include `Base.xcconfig` first and the untracked `Secrets.xcconfig` last, so local values win. `Config/Info.plist` exposes the values to the app as `TrackdownAPIBaseURL`, `TrackdownClientKey`, `PostHogHost`, `PostHogProjectToken` and `PostHogEnvironment`, read by `AppConfiguration`.
+### Push notifications
+
+The `aps-environment` entitlement comes from `TRACKDOWN_APS_ENVIRONMENT`: `development`
+in Debug, `production` in Release. It decides which APNs environment the device token
+belongs to. The app sends the same value to the server with the token, so the server
+picks the matching APNs host. The App ID and its signing profiles need the Push
+Notifications capability.
+
+`DeviceRegistrar` (in `Notifications`) keeps the device registered at
+`/api/v1/devices/{token}` with its topics, network, language and time zone. It checks at
+launch, when the app comes to the foreground, and when the network or time zone changes,
+and calls the server only when something changed or the last registration is 7 days old.
+A failed call is made again at the next check. Without topics it does not ask Apple for a
+token, and removes the device from the server if it was registered.
+
+### Build settings
+
+`Config/Debug.xcconfig` and `Config/Release.xcconfig` include `Base.xcconfig` first and the untracked `Secrets.xcconfig` last, so local values win. `Config/Info.plist` exposes the values to the app as `TrackdownAPIBaseURL`, `TrackdownClientKey`, `TrackdownAPSEnvironment`, `PostHogHost`, `PostHogProjectToken` and `PostHogEnvironment`, read by `AppConfiguration`.
 
 In xcconfig files `//` starts a comment, so write URLs as `https:/$()/host/path`.
 

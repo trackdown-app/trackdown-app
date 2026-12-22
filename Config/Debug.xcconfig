@@ -16,5 +16,8 @@ TRACKDOWN_API_BASE_URL = https:/$()/www.trackdown.nl
 // Sent as the `environment` property, so dashboards can leave Debug builds out.
 POSTHOG_ENVIRONMENT = development
 
+// The `aps-environment` entitlement, also sent with the device token so the server picks the matching APNs host.
+TRACKDOWN_APS_ENVIRONMENT = development
+
 // Last, so local values override everything above. `#include?` skips a missing file.
 #include? "Secrets.xcconfig"

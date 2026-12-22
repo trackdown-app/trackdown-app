@@ -12,6 +12,98 @@
     }
   ],
   "paths": {
+    "/api/v1/attest/challenge": {
+      "post": {
+        "operationId": "createAttestChallenge",
+        "summary": "A single-use App Attest challenge, valid for five minutes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttestChallengeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Never kept (`Cache-Control: no-store`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttestChallenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/attest": {
+      "post": {
+        "operationId": "registerAttestation",
+        "summary": "Register an Apple App Attest public key",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttestRegistrationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Never kept (`Cache-Control: no-store`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttestRegistration"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "operationId": "getMeta",
@@ -54,6 +146,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
           }
@@ -76,7 +171,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The answer. Kept by clients and the CDN until `nextPuzzleAt` (`Cache-Control: public, max-age=<seconds left>`).",
+            "description": "The answer. Kept privately by the client until `nextPuzzleAt` (`Cache-Control: private, max-age=<seconds left>`, or `no-store` while App Attest is enabled).",
             "content": {
               "application/json": {
                 "schema": {
@@ -96,6 +191,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
@@ -136,6 +234,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
@@ -304,7 +405,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The answer. Kept by clients for a day and by the CDN until the next deploy.",
+            "description": "The answer. Kept privately by the client for a day (`Cache-Control: private, max-age=86400`, or `no-store` while App Attest is enabled).",
             "content": {
               "application/json": {
                 "schema": {
@@ -322,8 +423,99 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceToken}": {
+      "put": {
+        "operationId": "registerDevice",
+        "summary": "Register or refresh an APNs device token with its topics and time zone",
+        "parameters": [
+          {
+            "name": "deviceToken",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-fA-F]{2}){32,100}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRegistration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. No body, never kept."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeDevice",
+        "summary": "Forget an APNs device token; also for a token never registered",
+        "parameters": [
+          {
+            "name": "deviceToken",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-fA-F]{2}){32,100}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. No body, never kept."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         }
       }
@@ -389,7 +581,8 @@
           "not_found",
           "method_not_allowed",
           "rate_limited",
-          "internal_error"
+          "internal_error",
+          "service_unavailable"
         ]
       },
       "ArchivedPuzzle": {
@@ -409,6 +602,64 @@
           "date"
         ]
       },
+      "AttestChallenge": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge"
+        ]
+      },
+      "AttestChallengeRequest": {
+        "type": "object",
+        "properties": {
+          "keyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{43}=$"
+          }
+        },
+        "required": [
+          "keyId"
+        ]
+      },
+      "AttestRegistration": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "registered"
+        ]
+      },
+      "AttestRegistrationRequest": {
+        "type": "object",
+        "properties": {
+          "keyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{43}=$"
+          },
+          "challenge": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "attestation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24000,
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          }
+        },
+        "required": [
+          "keyId",
+          "challenge",
+          "attestation"
+        ]
+      },
       "Change": {
         "type": "object",
         "properties": {
@@ -418,6 +669,7 @@
           },
           "station": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "minutes": {
@@ -431,11 +683,65 @@
           "minutes"
         ]
       },
+      "DeviceRegistration": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "enum": [
+              "production",
+              "development"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "nl",
+              "en",
+              "de",
+              "fr"
+            ]
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_+\\-/]*$"
+          },
+          "network": {
+            "type": "string",
+            "enum": [
+              "nl",
+              "gb",
+              "lu",
+              "ret",
+              "be"
+            ]
+          },
+          "topics": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9:-]{0,39}$"
+            },
+            "description": "The topics to hear about: `news`, `new-networks`, `upcoming:nl`, `upcoming:gb`, `upcoming:lu`, `upcoming:ret`, `upcoming:be`, `upcoming:de`, `upcoming:ch`, `upcoming:jp`. A topic the server does not know is ignored."
+          }
+        },
+        "required": [
+          "environment",
+          "locale",
+          "timeZone",
+          "network",
+          "topics"
+        ]
+      },
       "EarlierTrip": {
         "type": "object",
         "properties": {
           "guess": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "steps": {
@@ -469,13 +775,16 @@
         "properties": {
           "guess": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "earlierGuesses": {
             "default": [],
+            "maxItems": 5,
             "type": "array",
             "items": {
               "type": "string",
+              "maxLength": 100,
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
           }
@@ -496,6 +805,7 @@
           },
           "guess": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "correct": {
@@ -554,6 +864,7 @@
               "string",
               "null"
             ],
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "minutes": {
@@ -677,6 +988,7 @@
           },
           "station": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "solved": {
@@ -702,6 +1014,7 @@
         "properties": {
           "guess": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "correct": {
@@ -743,9 +1056,11 @@
         "type": "object",
         "properties": {
           "guesses": {
+            "maxItems": 6,
             "type": "array",
             "items": {
               "type": "string",
+              "maxLength": 100,
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
           }
@@ -780,6 +1095,7 @@
         "properties": {
           "code": {
             "type": "string",
+            "maxLength": 100,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "name": {
@@ -977,7 +1293,7 @@
         }
       },
       "TooManyRequests": {
-        "description": "`rate_limited`: past the rate limit of a guess and the reveal; `Retry-After` says in how many seconds to call again.",
+        "description": "`rate_limited`: past the operation's rate limit per IP; `Retry-After` says in how many seconds to call again.",
         "headers": {
           "Retry-After": {
             "description": "Seconds until the IP may call again.",
@@ -998,6 +1314,16 @@
       },
       "InternalServerError": {
         "description": "`internal_error`: something went wrong on the server.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "`service_unavailable`: push registration is not available on this deployment, or its store did not answer; try again later.",
         "content": {
           "application/json": {
             "schema": {

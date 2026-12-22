@@ -46,6 +46,8 @@ public actor TrackdownPuzzleService: PuzzleService {
         case .unauthorized(let response): throw error(try response.body.json)
         case .forbidden(let response): throw error(try response.body.json)
         case .notFound(let response): throw error(try response.body.json)
+        case .tooManyRequests(let response):
+            throw error(try response.body.json, retryAfterSeconds: response.headers.retryAfter)
         case .internalServerError(let response): throw error(try response.body.json)
         case .undocumented(let status, let payload): throw undocumented(status: status, payload: payload)
         }
@@ -75,6 +77,8 @@ public actor TrackdownPuzzleService: PuzzleService {
         case .badRequest(let response): throw error(try response.body.json)
         case .unauthorized(let response): throw error(try response.body.json)
         case .forbidden(let response): throw error(try response.body.json)
+        case .tooManyRequests(let response):
+            throw error(try response.body.json, retryAfterSeconds: response.headers.retryAfter)
         case .internalServerError(let response): throw error(try response.body.json)
         case .undocumented(let status, let payload): throw undocumented(status: status, payload: payload)
         }
@@ -141,6 +145,8 @@ public actor TrackdownPuzzleService: PuzzleService {
         case .badRequest(let response): throw error(try response.body.json)
         case .unauthorized(let response): throw error(try response.body.json)
         case .forbidden(let response): throw error(try response.body.json)
+        case .tooManyRequests(let response):
+            throw error(try response.body.json, retryAfterSeconds: response.headers.retryAfter)
         case .internalServerError(let response): throw error(try response.body.json)
         case .undocumented(let status, let payload): throw undocumented(status: status, payload: payload)
         }
@@ -177,7 +183,7 @@ public actor TrackdownPuzzleService: PuzzleService {
         case .gameNotOver: return .gameNotOver
         case .notFound: return .notFound
         case .rateLimited: return rateLimited(retryAfterSeconds: retryAfterSeconds ?? 0)
-        case .internalError: return .internalError
+        case .internalError, .serviceUnavailable: return .internalError
         case .crossOrigin, .methodNotAllowed: return .unexpectedResponse
         }
     }
