@@ -39,6 +39,7 @@ actor FakeDeviceService: DeviceService {
     }
 
     private func record(_ call: Call) async throws {
+        try Task.checkCancellation()
         calls.append(call)
         if let action = duringNextCall {
             duringNextCall = nil
@@ -59,6 +60,7 @@ final class TestDevice {
     let service = FakeDeviceService()
     let defaults: UserDefaults
     let networkChoice: NetworkChoice
+    var server = URL(string: "https://trackdown.nl")!
     var timeZone = "Europe/Amsterdam"
     var locale = StationLocale.nl
     var now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -71,7 +73,8 @@ final class TestDevice {
 
     func launch() -> DeviceRegistrar {
         DeviceRegistrar(
-            environment: .development, service: service, networkChoice: networkChoice, defaults: defaults,
+            environment: .development, server: server, service: service, networkChoice: networkChoice,
+            defaults: defaults,
             locale: { self.locale }, timeZone: { self.timeZone }, now: { self.now },
             requestToken: { self.tokenRequests += 1 })
     }

@@ -60,9 +60,7 @@ final class AppModel {
             let previous = playing.network
             playing.network = newValue
             networkChoice.network = newValue
-            guard previous != newValue else { return }
-            analytics.capture(.networkChanged(from: previous, to: newValue))
-            Task { await deviceRegistrar.sync() }
+            if previous != newValue { analytics.capture(.networkChanged(from: previous, to: newValue)) }
         }
     }
 
@@ -76,8 +74,8 @@ final class AppModel {
         let games = GameStore(service: service)
         self.service = service
         deviceRegistrar = DeviceRegistrar(
-            environment: configuration.apsEnvironment, service: TrackdownDeviceService(client: client),
-            networkChoice: networkChoice
+            environment: configuration.apsEnvironment, server: configuration.api.baseURL,
+            service: TrackdownDeviceService(client: client), networkChoice: networkChoice
         ) {
             UIApplication.shared.registerForRemoteNotifications()
         }

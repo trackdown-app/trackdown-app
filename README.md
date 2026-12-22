@@ -113,8 +113,11 @@ Notifications capability.
 `/api/v1/devices/{token}` with its topics, network, language and time zone. It checks at
 launch, when the app comes to the foreground, and when the network or time zone changes,
 and calls the server only when something changed or the last registration is 7 days old.
-A failed call is made again at the next check. Without topics it does not ask Apple for a
-token, and removes the device from the server if it was registered.
+A failed call is made again at the next check. Without topics it removes the device from
+the server if it was registered, and otherwise does not ask Apple for a token.
+
+App Attest sends one call at a time, so the check waits for today's puzzle and a device
+call gets 10 seconds, to keep it from holding up the game.
 
 ### Build settings
 

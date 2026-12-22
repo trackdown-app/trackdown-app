@@ -7,7 +7,8 @@ import os
 /// Call ``sync()`` whenever one of those may have changed, and when the app comes to the foreground. It only calls the
 /// server when there is something to tell. A call that fails is made again at the next sync, also after a relaunch.
 ///
-/// Without topics the device is not registered, and the app does not ask Apple for a token.
+/// Without topics the device is not registered, and the app does not ask Apple for a token unless it needs one to
+/// remove an earlier registration.
 @MainActor
 public final class DeviceRegistrar {
     /// How old a registration may get before it is sent again. The server drops devices it has not heard from for
@@ -15,16 +16,17 @@ public final class DeviceRegistrar {
     static let refreshInterval: TimeInterval = 7 * 24 * 60 * 60
 
     static let topicsKey = "notificationTopics"
-    static let recordKey = "deviceRegistration"
 
     /// The last registration sent, kept between launches.
     private struct Record: Codable {
         var registration: DeviceRegistration
-        /// When the server accepted it. `nil` while that is unknown: the server may have it even if the call failed.
+        /// When the server accepted it. `nil` while it is unknown whether the server has it: a call is on its way, or
+        /// failed and may still have arrived.
         var acceptedAt: Date?
     }
 
     private let environment: APSEnvironment
+    private let recordKey: String
     private let service: any DeviceService
     private let networkChoice: NetworkChoice
     private let defaults: UserDefaults
@@ -40,9 +42,11 @@ public final class DeviceRegistrar {
     private var needsSync = false
 
     /// - Parameters:
+    ///   - server: The API's origin. Each server has its own record of the device.
     ///   - requestToken: Asks the system for the APNs token, which comes back through ``receive(token:)``.
     public init(
         environment: APSEnvironment,
+        server: URL,
         service: any DeviceService,
         networkChoice: NetworkChoice = NetworkChoice(),
         defaults: UserDefaults = .standard,
@@ -52,6 +56,7 @@ public final class DeviceRegistrar {
         requestToken: @escaping () -> Void
     ) {
         self.environment = environment
+        recordKey = "deviceRegistration.\(server.absoluteString)"
         self.service = service
         self.networkChoice = networkChoice
         self.defaults = defaults
@@ -84,6 +89,11 @@ public final class DeviceRegistrar {
         needsSync = true
         guard !isSyncing else { return }
         isSyncing = true
+        // Its own task, because it also sends changes other callers made: cancelling this caller must not stop those.
+        await Task { await updateUntilDone() }.value
+    }
+
+    private func updateUntilDone() async {
         defer { isSyncing = false }
         while needsSync {
             needsSync = false
@@ -98,17 +108,23 @@ public final class DeviceRegistrar {
 
     private func update() async throws {
         let topics = topics
-        guard !topics.isEmpty else {
-            guard let record else { return }
-            try await service.remove(token: record.registration.token)
-            self.record = nil
-            return
-        }
-
+        guard !topics.isEmpty || record != nil else { return }
         guard let token else {
             requestToken()
             return
         }
+
+        guard !topics.isEmpty else {
+            // Only this iPhone's own token. After a restore, the stored one belongs to the old iPhone.
+            if record?.registration.token == token {
+                // Stored before the call, so turning topics back on registers again even if the answer got lost.
+                record?.acceptedAt = nil
+                try await service.remove(token: token)
+            }
+            record = nil
+            return
+        }
+
         let registration = DeviceRegistration(
             token: token, environment: environment, locale: locale(), timeZone: timeZone(),
             network: networkChoice.network, topics: topics)
@@ -132,10 +148,10 @@ public final class DeviceRegistrar {
 
     private var record: Record? {
         get {
-            defaults.data(forKey: Self.recordKey).flatMap { try? JSONDecoder().decode(Record.self, from: $0) }
+            defaults.data(forKey: recordKey).flatMap { try? JSONDecoder().decode(Record.self, from: $0) }
         }
         set {
-            defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.recordKey)
+            defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: recordKey)
         }
     }
 }

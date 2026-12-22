@@ -125,7 +125,43 @@ struct DeviceRegistrarTests {
         #expect(await device.service.registrations.map(\.topics) == [[.news], [.newNetworks]])
     }
 
+    @Test("Finishes when the task that asked for the sync is cancelled")
+    func cancelledCaller() async {
+        let registrar = device.launch()
+        await registrar.setTopics([.news])
+
+        let caller = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await registrar.receive(token: TestDevice.token)
+        }
+        await caller.value
+
+        #expect(await device.service.registrations.count == 1)
+    }
+
+    @Test("Registers with another server")
+    func otherServer() async throws {
+        _ = await device.launchRegistered()
+
+        device.server = try #require(URL(string: "http://localhost:5173"))
+        await device.launch().receive(token: TestDevice.token)
+
+        #expect(await device.service.registrations.count == 2)
+    }
+
     // MARK: - Removing
+
+    @Test("After a restore onto a new iPhone, turning everything off leaves the old iPhone registered")
+    func removesAfterRestore() async {
+        _ = await device.launchRegistered()
+        let restored = device.launch()
+
+        await restored.setTopics([])
+        await restored.receive(token: Data([0x01]))
+        await restored.sync()
+
+        #expect(await device.service.calls.count == 1)
+    }
 
     @Test("Removes the device once when every topic is turned off")
     func removes() async {
@@ -175,15 +211,30 @@ struct DeviceRegistrarTests {
         #expect(await device.service.registrations.count == 2)
     }
 
-    @Test("Tries a failed removal again after a relaunch, without a token")
+    @Test("Tries a failed removal again after a relaunch, once it has the token")
     func retriesRemoving() async {
         let registrar = await device.launchRegistered()
         await device.service.failNextCall()
         await registrar.setTopics([])
+        let requests = device.tokenRequests
 
-        await device.launch().sync()
+        let relaunched = device.launch()
+        await relaunched.sync()
+        #expect(device.tokenRequests == requests + 1)
+        await relaunched.receive(token: TestDevice.token)
 
         #expect(await device.service.calls.dropFirst() == [.remove("00ab0fff"), .remove("00ab0fff")])
+    }
+
+    @Test("Registers again after a failed removal, because the server may have removed the device")
+    func registersAfterFailedRemoval() async {
+        let registrar = await device.launchRegistered()
+        await device.service.failNextCall()
+
+        await registrar.setTopics([])
+        await registrar.setTopics([.news])
+
+        #expect(await device.service.registrations.count == 2)
     }
 
     @Test("Removes a device whose registration failed, because the server may still have it")

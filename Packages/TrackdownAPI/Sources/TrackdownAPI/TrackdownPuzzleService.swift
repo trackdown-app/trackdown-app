@@ -90,7 +90,23 @@ public actor TrackdownPuzzleService: PuzzleService {
         puzzle: Int,
         network: Network
     ) async throws -> GuessResult {
-        try checkRateLimit()
+        try await gameCall {
+            try await sendGuess(guess, earlierGuesses: earlierGuesses, puzzle: puzzle, network: network)
+        }
+    }
+
+    public func reveal(guesses: [StationCode], puzzle: Int, network: Network) async throws -> Reveal {
+        try await gameCall { try await sendReveal(guesses: guesses, puzzle: puzzle, network: network) }
+    }
+
+    // MARK: - Calls
+
+    private func sendGuess(
+        _ guess: StationCode,
+        earlierGuesses: [StationCode],
+        puzzle: Int,
+        network: Network
+    ) async throws -> GuessResult {
         let output = try await call {
             try await client.submitGuess(
                 path: .init(network: .init(network), number: puzzle),
@@ -110,8 +126,7 @@ public actor TrackdownPuzzleService: PuzzleService {
         }
     }
 
-    public func reveal(guesses: [StationCode], puzzle: Int, network: Network) async throws -> Reveal {
-        try checkRateLimit()
+    private func sendReveal(guesses: [StationCode], puzzle: Int, network: Network) async throws -> Reveal {
         let output = try await call {
             try await client.revealAnswer(
                 path: .init(network: .init(network), number: puzzle),
@@ -130,8 +145,6 @@ public actor TrackdownPuzzleService: PuzzleService {
         case .undocumented(let status, let payload): throw undocumented(status: status, payload: payload)
         }
     }
-
-    // MARK: - Calls
 
     private func fetchStations(network: Network, locale: StationLocale) async throws -> [Station] {
         let output = try await call {
@@ -159,6 +172,18 @@ public actor TrackdownPuzzleService: PuzzleService {
             return try await operation()
         } catch {
             throw mapClientError(error)
+        }
+    }
+
+    /// Runs a guess or reveal, unless an earlier one was rate limited and its `Retry-After` has not passed. The two
+    /// share a limit on the server; the other calls have their own, so those do not hold up the game.
+    private func gameCall<Output>(_ operation: () async throws -> Output) async throws -> Output {
+        try checkRateLimit()
+        do {
+            return try await operation()
+        } catch PuzzleServiceError.rateLimited(let retryAfter) {
+            rateLimitedUntil = now().addingTimeInterval(TimeInterval(retryAfter.components.seconds))
+            throw PuzzleServiceError.rateLimited(retryAfter: retryAfter)
         }
     }
 
@@ -205,9 +230,7 @@ public actor TrackdownPuzzleService: PuzzleService {
     }
 
     private func rateLimited(retryAfterSeconds: Int) -> PuzzleServiceError {
-        let seconds = max(retryAfterSeconds, 0)
-        rateLimitedUntil = now().addingTimeInterval(TimeInterval(seconds))
-        return .rateLimited(retryAfter: .seconds(seconds))
+        .rateLimited(retryAfter: .seconds(max(retryAfterSeconds, 0)))
     }
 
     private func mapClientError(_ error: any Error) -> any Error {

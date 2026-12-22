@@ -44,9 +44,6 @@ struct TrackdownApp: App {
     private func rootView(_ model: AppModel) -> some View {
         RootView()
             .environment(model)
-            .task {
-                appDelegate.deviceRegistrar = model.deviceRegistrar
-                await model.deviceRegistrar.sync()
-            }
+            .onAppear { appDelegate.deviceRegistrar = model.deviceRegistrar }
     }
 }
