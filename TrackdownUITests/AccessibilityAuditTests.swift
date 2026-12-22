@@ -81,7 +81,11 @@ nonisolated final class AccessibilityAuditTests: XCTestCase {
         // Font-scaling audits change system text size. Keep pixel audits pinned to their intended size,
         // and audit font scaling separately with the real system environment.
         let auditTypes: XCUIAccessibilityAuditType = dynamicTypeOnly ? .dynamicType : .all.subtracting(.dynamicType)
-        for screen in ["solved", "missed", "playing", "how-to-play", "networks", "archive", "consent", "privacy"] {
+        let screens = [
+            "solved", "missed", "playing", "how-to-play", "networks", "archive", "consent", "privacy", "notifications",
+            "notifications-off",
+        ]
+        for screen in screens {
             try XCTContext.runActivity(named: "\(screen), \(contentSize), dark: \(dark)") { _ in
                 let app = XCUIApplication()
                 app.launchArguments = [

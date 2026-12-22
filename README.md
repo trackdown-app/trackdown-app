@@ -113,8 +113,17 @@ Notifications capability.
 `/api/v1/devices/{token}` with its topics, network, language and time zone. It checks at
 launch, when the app comes to the foreground, and when the network or time zone changes,
 and calls the server only when something changed or the last registration is 7 days old.
-A failed call is made again at the next check. Without topics it removes the device from
-the server if it was registered, and otherwise does not ask Apple for a token.
+A failed call is made again at the next check. Without topics, or without permission to
+show notifications, it removes the device from the server if it was registered, and
+otherwise does not ask Apple for a token.
+
+`NotificationSettings` (also in `Notifications`) holds the player's choices and the
+system permission. The app never asks for permission at launch. It asks when the player
+turns something on for the first time (Notify me on an upcoming network, or a setting on
+the Notifications screen, opened from How to play), or else when the results of the first
+finished game close. After a yes there, the Notifications screen opens, because nothing is
+on by default. New networks, News and each Notify me are topics on the server. The Daily
+reminder choice stays on the device; scheduling it is issue #90.
 
 App Attest sends one call at a time, so the check waits for today's puzzle and a device
 call gets 10 seconds, to keep it from holding up the game.

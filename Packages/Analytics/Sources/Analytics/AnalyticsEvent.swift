@@ -32,6 +32,7 @@ public enum AnalyticsEvent: Sendable, Hashable {
         case howToPlay = "how_to_play"
         case statistics
         case privacy
+        case notifications
     }
 
     case puzzleStarted(PuzzleEventProperties)

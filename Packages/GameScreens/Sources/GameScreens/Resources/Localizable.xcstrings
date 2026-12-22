@@ -65,6 +65,110 @@
         "nl" : { "stringUnit" : { "state" : "translated", "value" : "Privacy" } }
       }
     },
+    "Notification settings" : {
+      "comment" : "Opens Notifications from How to play.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mitteilungseinstellungen" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Réglages des notifications" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Meldingsinstellingen" } }
+      }
+    },
+    "Notifications" : {
+      "comment" : "Title of the notification settings screen.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mitteilungen" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Meldingen" } }
+      }
+    },
+    "Daily reminder" : {
+      "comment" : "Notification setting: a reminder of the daily puzzle.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Tägliche Erinnerung" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rappel quotidien" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Dagelijkse herinnering" } }
+      }
+    },
+    "When there is a new station to find" : {
+      "comment" : "Under the Daily reminder notification setting.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wenn es einen neuen Bahnhof zu erraten gibt" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quand il y a une nouvelle gare à deviner" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Als er een nieuw station te raden is" } }
+      }
+    },
+    "New networks" : {
+      "comment" : "Notification setting: a new rail network to play.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Netze" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nouveaux réseaux" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nieuwe netwerken" } }
+      }
+    },
+    "When another network can be played" : {
+      "comment" : "Under the New networks notification setting.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wenn ein weiteres Netz spielbar ist" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quand un autre réseau est disponible" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Als er een netwerk bij komt" } }
+      }
+    },
+    "News" : {
+      "comment" : "Notification setting: news about the game.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Neuigkeiten" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Actualités" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nieuws" } }
+      }
+    },
+    "Now and then, about the game" : {
+      "comment" : "Under the News notification setting.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ab und zu, rund ums Spiel" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "De temps en temps, à propos du jeu" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Af en toe, over het spel" } }
+      }
+    },
+    "Notifications are off" : {
+      "comment" : "Heading when the system does not let the app send notifications.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mitteilungen sind aus" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les notifications sont désactivées" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Meldingen staan uit" } }
+      }
+    },
+    "Turn them on for Trackdown in the Settings app, then choose what you get." : {
+      "comment" : "Under Notifications are off, in the notification settings.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktiviere sie für Trackdown in der App „Einstellungen“ und wähle dann aus, was du bekommst." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Active-les pour Trackdown dans l’app Réglages, puis choisis ce que tu reçois." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Zet ze voor Trackdown aan in de app Instellingen en kies daarna wat je krijgt." } }
+      }
+    },
+    "Turn them on for Trackdown in the Settings app to hear when %@ comes out." : {
+      "comment" : "Alert after Notify me. The argument is a country, such as Germany.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktiviere sie für Trackdown in der App „Einstellungen“, um zu erfahren, wenn %@ verfügbar ist." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Active-les pour Trackdown dans l’app Réglages pour être prévenu de l’arrivée de ce réseau : %@." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Zet ze voor Trackdown aan in de app Instellingen om te horen wanneer %@ er is." } }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Opens the app's notifications in the Settings app.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Einstellungen öffnen" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir Réglages" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Open Instellingen" } }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Dismisses the alert that notifications are off.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Abbrechen" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Annuler" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Annuleer" } }
+      }
+    },
     "Privacy settings" : {
       "comment" : "Opens Privacy from How to play.",
       "localizations" : {

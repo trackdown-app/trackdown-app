@@ -9,7 +9,7 @@ xcodebuild -project Trackdown.xcodeproj -scheme Trackdown \
   -only-testing:TrackdownUITests test
 ```
 
-The XCTest target calls `performAccessibilityAudit()` on isolated, offline fixtures for Playing, How to play, Solved, Missed, Networks, Archive, consent and Privacy. It checks light and dark appearances at normal size and AX5, before and after scrolling. A separate audit checks Dynamic Type scaling: the scaling audit changes font sizes internally, so visual audits pin their requested size to keep issue frames and viewport bounds consistent. Fixtures use no production game storage or analytics token and are excluded from Release builds.
+The XCTest target calls `performAccessibilityAudit()` on isolated, offline fixtures for Playing, How to play, Solved, Missed, Networks, Archive, consent, Privacy and Notifications, the last one also with notifications refused. It checks light and dark appearances at normal size and AX5, before and after scrolling. A separate audit checks Dynamic Type scaling: the scaling audit changes font sizes internally, so visual audits pin their requested size to keep issue frames and viewport bounds consistent. Fixtures use no production game storage or analytics token and are excluded from Release builds.
 
 For scroll content, the audit ignores contrast and clipping reports only when the reported element matches a scroll descendant whose frame crosses the visible scroll viewport boundary. The viewport excludes overlapping native navigation bars, toolbars and search fields. Screenshots confirmed these reports sampled clipped or blurred, offscreen glyphs. Each exclusion records the element, viewport and overlapping bar bounds as a test attachment. Fully visible text and all other audit types remain checked.
 

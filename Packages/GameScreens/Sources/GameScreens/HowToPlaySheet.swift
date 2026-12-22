@@ -1,17 +1,20 @@
 import Analytics
 import DesignSystem
 import GameCore
+import Notifications
 import SwiftUI
 
-/// Game instructions, an example clue, and the Privacy entry point.
+/// Game instructions, an example clue, and the way to the Notifications and Privacy settings.
 public struct HowToPlaySheet: View {
     private let settings: AnalyticsSettings
+    private let notifications: NotificationSettings
     private let network: Network
     @State private var path: [PlayingDestination] = []
     @Environment(\.dismiss) private var dismiss
 
-    public init(settings: AnalyticsSettings, network: Network) {
+    public init(settings: AnalyticsSettings, notifications: NotificationSettings, network: Network) {
         self.settings = settings
+        self.notifications = notifications
         self.network = network
     }
 
@@ -38,12 +41,15 @@ public struct HowToPlaySheet: View {
                         .controlSize(.large)
                         .tint(TrackdownColor.ink)
                         .foregroundStyle(TrackdownColor.background)
-                        NavigationLink(value: PlayingDestination.privacy) {
-                            Text("Privacy settings", bundle: .module, comment: "Opens Privacy from How to play.")
-                                .font(TrackdownFont.calloutEmphasized)
-                                .foregroundStyle(TrackdownColor.line1)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .contentShape(.rect)
+                        VStack(spacing: 4) {
+                            settingsLink(to: .notifications) {
+                                Text(
+                                    "Notification settings", bundle: .module,
+                                    comment: "Opens Notifications from How to play.")
+                            }
+                            settingsLink(to: .privacy) {
+                                Text("Privacy settings", bundle: .module, comment: "Opens Privacy from How to play.")
+                            }
                         }
                     }
                     .padding(.bottom, 24)
@@ -59,13 +65,29 @@ public struct HowToPlaySheet: View {
             .navigationDestination(for: PlayingDestination.self) { destination in
                 switch destination {
                 case .privacy: PrivacyView(settings: settings) { dismiss() }
+                case .notifications: NotificationsView(settings: notifications) { dismiss() }
                 default: EmptyView()
                 }
             }
         }
-        .onChange(of: path.isEmpty) { _, isEmpty in
-            settings.client.capture(.screenViewed(isEmpty ? .howToPlay : .privacy, network: network))
-            if isEmpty { settings.client.capture(.howToPlayOpened(network: network)) }
+        .onChange(of: path.last) { _, destination in
+            switch destination {
+            case .privacy: settings.client.capture(.screenViewed(.privacy, network: network))
+            case .notifications: settings.client.capture(.screenViewed(.notifications, network: network))
+            default:
+                settings.client.capture(.screenViewed(.howToPlay, network: network))
+                settings.client.capture(.howToPlayOpened(network: network))
+            }
+        }
+    }
+
+    private func settingsLink(to destination: PlayingDestination, title: () -> Text) -> some View {
+        NavigationLink(value: destination) {
+            title()
+                .font(TrackdownFont.calloutEmphasized)
+                .foregroundStyle(TrackdownColor.line1)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
         }
     }
 }
