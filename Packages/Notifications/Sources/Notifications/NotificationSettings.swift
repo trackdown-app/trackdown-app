@@ -1,4 +1,5 @@
 import Foundation
+import GameCore
 import Observation
 import os
 
@@ -10,14 +11,20 @@ import os
 @Observable
 public final class NotificationSettings {
     static let dailyReminderKey = "dailyReminder"
+    /// Stored as minutes since midnight.
+    static let dailyReminderTimeKey = "dailyReminderTime"
 
     /// As of the last ``refresh()``.
     public private(set) var permission: NotificationPermission = .notDetermined
+
+    /// When the daily reminder comes, on the player's own clock. Kept while the reminder is off.
+    public private(set) var dailyReminderTime: ReminderTime
 
     private var topics: Set<NotificationTopic>
     private var wantsDailyReminder: Bool
 
     @ObservationIgnored private let registrar: DeviceRegistrar
+    @ObservationIgnored private let reminder: DailyReminder
     @ObservationIgnored private let authorizer: any NotificationAuthorizer
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let onAnswer: (Bool) -> Void
@@ -25,32 +32,39 @@ public final class NotificationSettings {
 
     /// - Parameters:
     ///   - registrar: Stores the topics and tells the server about them.
+    ///   - reminder: Schedules the daily reminder.
     ///   - authorizer: Where the permission comes from.
-    ///   - defaults: Where the daily reminder choice is kept.
+    ///   - defaults: Where the daily reminder choice and its time are kept.
     ///   - onAnswer: The player answered the system's prompt, with whether they allowed notifications. Not called for
     ///     a change in the Settings app.
     public init(
         registrar: DeviceRegistrar,
+        reminder: DailyReminder,
         authorizer: any NotificationAuthorizer = SystemNotificationAuthorizer(),
         defaults: UserDefaults = .standard,
         onAnswer: @escaping (Bool) -> Void = { _ in }
     ) {
         self.registrar = registrar
+        self.reminder = reminder
         self.authorizer = authorizer
         self.defaults = defaults
         self.onAnswer = onAnswer
         topics = registrar.topics
         wantsDailyReminder = defaults.bool(forKey: Self.dailyReminderKey)
+        let minutes = defaults.object(forKey: Self.dailyReminderTimeKey) as? Int
+        dailyReminderTime = minutes.map { ReminderTime(hour: $0 / 60, minute: $0 % 60) } ?? .standard
     }
 
-    /// Reads the permission again. The player can change it in the Settings app at any time, so call this whenever
-    /// the app comes to the foreground.
+    /// Reads the permission again and schedules the daily reminder anew. The player can change the permission in the
+    /// Settings app at any time, so call this whenever the app comes to the foreground.
     public func refresh() async {
         permission = await authorizer.permission()
         registrar.isAllowed = permission == .allowed
+        await scheduleReminder()
     }
 
-    /// Reads the permission again, then brings the server up to date. Without permission that removes the device.
+    /// Does what ``refresh()`` does, then brings the server up to date. Without permission that removes the device.
+    /// Call it when the network or the time zone changes.
     public func sync() async {
         await refresh()
         await registrar.sync()
@@ -85,6 +99,24 @@ public final class NotificationSettings {
         }
         wantsDailyReminder = isOn
         defaults.set(isOn, forKey: Self.dailyReminderKey)
+        await scheduleReminder()
+    }
+
+    /// Moves the daily reminder to `time`.
+    public func setDailyReminderTime(_ time: ReminderTime) async {
+        dailyReminderTime = time
+        defaults.set(time.hour * 60 + time.minute, forKey: Self.dailyReminderTimeKey)
+        await scheduleReminder()
+    }
+
+    /// The player finished today's `puzzle`, so there is nothing left to remind them of until the next one.
+    public func finished(_ puzzle: Puzzle) async {
+        reminder.finish(puzzle)
+        await refresh()
+    }
+
+    private func scheduleReminder() async {
+        await reminder.schedule(at: isDailyReminderOn ? dailyReminderTime : nil)
     }
 
     /// Asks for permission after a finished game, unless the player answered before.

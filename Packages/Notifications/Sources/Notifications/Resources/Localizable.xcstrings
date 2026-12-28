@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A new station to find" : {
+      "comment" : "Title of the daily reminder notification.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ein neuer Bahnhof zu erraten" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Une nouvelle gare à deviner" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Een nieuw station om te raden" } }
+      }
+    },
+    "Today's puzzle is out. Can you track it down?" : {
+      "comment" : "Text of the daily reminder notification.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Das Rätsel von heute ist da. Findest du den Bahnhof?" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’énigme du jour est arrivée. Sauras-tu trouver la gare ?" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "De puzzel van vandaag staat klaar. Weet jij welk station het is?" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

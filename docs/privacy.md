@@ -20,9 +20,9 @@ Notifications are a separate choice, off until the player turns something on, an
 
 - **While New networks, News or a Notify me is on:** the app registers the device with the Trackdown server, which stores it in Upstash Redis: the APNs device token and its environment, the chosen topics, the language, the time zone and the network being played. The time zone is only used to send at a sensible local time. There is no name, account or link to analytics or games.
 - **How long:** until the player turns the last of these off, or turns notifications off in the iOS Settings app and opens the app again, which deletes the record, or until the server drops it as stale, 60 days after the app last refreshed it. The app refreshes the record at least every 7 days while it is in use. After the app is deleted, the record goes when Apple refuses the token or when it is stale. The list of tokens a notification went to is kept for a week, so nobody gets it twice.
-- **Daily reminder:** stays on the device. The server does not know about it.
+- **Daily reminder:** stays on the device. The app schedules it as local notifications, and keeps its time and the day of the last finished puzzle per network to do so. The server does not know about it.
 
-Notifications are delivered through Apple's push service. The token never goes to PostHog. With usage data allowed, the answer to the permission prompt does, and so does the id of a notification the player taps. That id is the same for everyone who got the notification. The website's `docs/push.md` describes the server side, and the privacy policy on the site covers it.
+All other notifications are delivered through Apple's push service. The token never goes to PostHog. With usage data allowed, the answer to the permission prompt does, and so does the id of a notification the player taps. That id is the same for everyone who got the notification. The website's `docs/push.md` describes the server side, and the privacy policy on the site covers it.
 
 ## No tracking
 

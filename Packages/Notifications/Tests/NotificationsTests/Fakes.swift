@@ -52,12 +52,36 @@ actor FakeDeviceService: DeviceService {
     }
 }
 
+/// Keeps what is scheduled, and fails the next change on request.
+@MainActor
+final class FakeReminderCenter: ReminderCenter {
+    struct Failure: Error {}
+
+    private(set) var dates: [Date] = []
+    var failsNextChange = false
+    /// Runs while the next change is on its way.
+    var duringNextChange: (() async -> Void)?
+
+    func replaceReminders(with dates: [Date]) async throws {
+        if let action = duringNextChange {
+            duringNextChange = nil
+            await action()
+        }
+        if failsNextChange {
+            failsNextChange = false
+            throw Failure()
+        }
+        self.dates = dates
+    }
+}
+
 /// An iPhone with its own storage, server and clock. Launching again keeps all three.
 @MainActor
 final class TestDevice {
     static let token = Data([0x00, 0xab, 0x0f, 0xff])
 
     let service = FakeDeviceService()
+    let reminderCenter = FakeReminderCenter()
     let defaults: UserDefaults
     let networkChoice: NetworkChoice
     var server = URL(string: "https://trackdown.nl")!
@@ -77,6 +101,12 @@ final class TestDevice {
             defaults: defaults,
             locale: { self.locale }, timeZone: { self.timeZone }, now: { self.now },
             requestToken: { self.tokenRequests += 1 })
+    }
+
+    func reminder() -> DailyReminder {
+        DailyReminder(
+            center: reminderCenter, networkChoice: networkChoice, defaults: defaults,
+            timeZone: { TimeZone(identifier: self.timeZone) ?? .gmt }, now: { self.now })
     }
 
     /// A launch after which the server knows the device, with the news topic.

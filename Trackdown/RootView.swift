@@ -96,6 +96,10 @@ struct RootView: View {
                 guard network != nil else { return }
                 Task { await model.notifications.sync() }
             }
+            .onChange(of: model.finishedToday) { _, puzzle in
+                guard let puzzle else { return }
+                Task { await model.notifications.finished(puzzle) }
+            }
             .task {
                 for await _ in NotificationCenter.default.notifications(named: .NSSystemTimeZoneDidChange) {
                     await model.notifications.sync()

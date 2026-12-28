@@ -38,7 +38,8 @@ struct NotificationSettingsTests {
     }
 
     func launch(_ authorizer: FakeAuthorizer) -> NotificationSettings {
-        NotificationSettings(registrar: device.launch(), authorizer: authorizer, defaults: device.defaults)
+        NotificationSettings(
+            registrar: device.launch(), reminder: device.reminder(), authorizer: authorizer, defaults: device.defaults)
     }
 
     // MARK: - Permission
@@ -86,7 +87,8 @@ struct NotificationSettingsTests {
         let authorizer = FakeAuthorizer(answer: nil)
         var answers: [Bool] = []
         let settings = NotificationSettings(
-            registrar: device.launch(), authorizer: authorizer, defaults: device.defaults
+            registrar: device.launch(), reminder: device.reminder(), authorizer: authorizer,
+            defaults: device.defaults
         ) { answers.append($0) }
 
         // A prompt that failed has no answer.
@@ -141,7 +143,8 @@ struct NotificationSettingsTests {
     func turnsTopicOff() async {
         let registrar = await device.launchRegistered()
         let settings = NotificationSettings(
-            registrar: registrar, authorizer: FakeAuthorizer(.allowed), defaults: device.defaults)
+            registrar: registrar, reminder: device.reminder(), authorizer: FakeAuthorizer(.allowed),
+            defaults: device.defaults)
         await settings.refresh()
         #expect(settings.isOn(.news))
 
@@ -173,7 +176,8 @@ struct NotificationSettingsTests {
     func removedWhileNotAllowed() async {
         let authorizer = FakeAuthorizer(.allowed)
         let settings = NotificationSettings(
-            registrar: await device.launchRegistered(), authorizer: authorizer, defaults: device.defaults)
+            registrar: await device.launchRegistered(), reminder: device.reminder(), authorizer: authorizer,
+            defaults: device.defaults)
 
         authorizer.current = .denied
         await settings.sync()
