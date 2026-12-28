@@ -26,6 +26,8 @@ final class RailwayScene {
     private var trips: [StationCode: (plan: RailwayTrip, entity: Entity)] = [:]
     private var state: RailwayState?
     private var size = CGSize(width: 1, height: 1)
+    /// Where the camera leans now, and where it is going.
+    private var lean = (now: SIMD2<Float>.zero, target: SIMD2<Float>.zero)
 
     /// The most a movement goes on in one frame. A slow device, or an app come back to, plays it slower instead of
     /// missing it.
@@ -81,8 +83,28 @@ final class RailwayScene {
 
     /// Moves everything on by `interval` seconds, for the next frame.
     func advance(by interval: TimeInterval) {
-        timeline.advance(by: min(interval, Self.longestStep))
-        needsFrame = timeline.isMoving
+        let step = min(interval, Self.longestStep)
+        timeline.advance(by: step)
+        let isLeaning = follow(by: Float(step))
+        needsFrame = timeline.isMoving || isLeaning
+    }
+
+    /// Leans the camera with the phone: x to the left around the table, y up over it, both from -1 to 1. It follows
+    /// smoothly.
+    func setLean(_ target: SIMD2<Float>) {
+        guard target != lean.target else { return }
+        lean.target = target
+        needsFrame = true
+    }
+
+    /// Moves the camera towards its lean. Whether it still has some way to go.
+    private func follow(by step: Float) -> Bool {
+        let left = lean.target - lean.now
+        guard left != .zero else { return false }
+        let hasArrived = length(left) < 0.002
+        lean.now = hasArrived ? lean.target : lean.now + left * (1 - exp(-step * 10))
+        placeCamera()
+        return !hasArrived
     }
 
     func setSize(_ size: CGSize) {
@@ -107,7 +129,7 @@ final class RailwayScene {
     }
 
     private func placeCamera() {
-        let view = RailwayCamera(size: size)
+        let view = RailwayCamera(size: size, lean: lean.now)
         camera.transform = Transform(matrix: view.transform)
         var lens = OrthographicCameraComponent()
         lens.near = 1
