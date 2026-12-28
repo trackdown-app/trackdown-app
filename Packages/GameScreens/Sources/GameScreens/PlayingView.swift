@@ -1,8 +1,13 @@
 import DesignSystem
 import GameCore
+import Railway
 import SwiftUI
 
-/// The main screen: the day's header, every guess drawn as its trip to the mystery station, and the guess bar.
+/// The main screen: the day's header, the model railway, every guess drawn as its trip to the mystery station, and the
+/// guess bar.
+///
+/// The railway stays where it is, and the guesses slide over it on one pane of glass (`docs/railway.md`). When the last
+/// guess ends the game, the crate lifts off its station first and the results open after that.
 ///
 /// Plays today's puzzle, or a past one when its model was made with ``PlayedPuzzle/archive(_:)``. Put it inside a
 /// `NavigationStack`, wrapped in `reservedContent(spreadsAcrossFold: true)`; it adds its own toolbar.
@@ -48,7 +53,7 @@ public struct PlayingView: View {
         VerticalToolbarReader { toolbarEdge in
             content(toolbarEdge: toolbarEdge)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background { TrackdownColor.background.ignoresSafeArea() }
+                .background { TrackdownColor.hero.ignoresSafeArea() }
                 .toolbar { toolbar(isVertical: toolbarEdge != nil) }
         }
         .toolbarTitleDisplayMode(.inline)
@@ -69,7 +74,7 @@ public struct PlayingView: View {
             ProgressView {
                 Text("Loading puzzle", bundle: .module, comment: "Shown while today's puzzle loads.")
             }
-            .foregroundStyle(TrackdownColor.muted)
+            .foregroundStyle(TrackdownColor.heroMuted)
         case .failed(let problem):
             ProblemView(problem: problem) {
                 Task { await model.load() }
@@ -202,9 +207,19 @@ private struct PlayingBoard: View {
     @State private var scrollPosition = ScrollPosition(edge: .top)
     /// The height of the controls, which float over the bottom of the clues when the board is one column.
     @State private var controlsHeight: CGFloat = 0
-    /// The height of the clues the scroll view shows between its bars, which the first-guess prompt fills.
-    @State private var visibleCluesHeight: CGFloat = 0
+    /// The size of the scroll view the clues are in.
+    @State private var cluesSize = CGSize.zero
+    /// Whether the guess list has slid over the railway.
+    @State private var isRailwayCovered = false
+    /// Whether this device could not draw the railway. The game goes on without it.
+    @State private var hasNoRailway = false
+    /// The game that just ended, while the crate lifts off its station. Its results open after that.
+    @State private var endingGame: GameKey?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     private var isTabletop: Bool { foldSplit?.axis == .horizontal }
 
@@ -213,11 +228,19 @@ private struct PlayingBoard: View {
         model.game?.status == .playing && model.rows.isEmpty
     }
 
-    /// In one column the guess bar sits right below the clues, so the prompt's route can run down to it.
-    private var showsRoute: Bool { showsFirstGuessPrompt && foldSplit == nil }
+    /// Whether there is room for the railway: not where the clues have half the display's height or less, nor at the
+    /// text sizes that need the room themselves.
+    private var showsRailway: Bool {
+        !hasNoRailway && !isTabletop && verticalSizeClass != .compact && !dynamicTypeSize.isAccessibilitySize
+    }
 
-    /// Room under the clues. The route stops just short of the guess bar.
-    private var cluesBottomPadding: CGFloat { showsRoute ? 10 : 24 }
+    /// As wide as the clues at the shape of the website's, but never so high that no guess fits below it. The keyboard
+    /// makes it smaller; the suggestions that come and go with every letter do not.
+    private var railwayHeight: CGFloat { min(cluesSize.width * 0.84, cluesSize.height * 0.38, 520) }
+
+    /// The railway's sky goes on behind the header to the top of the display, so the crate flies off the screen instead
+    /// of into an edge. Its tracks run on behind the pane's round corners.
+    private let railwayMargins = RailwayMargins(top: 220, bottom: GlassPane.cornerRadius)
 
     /// The vertical toolbar each part sits beside. In the book pose the clues only reach the leading edge and the
     /// controls only the trailing edge; on the fold's side each gets the usual padding.
@@ -235,51 +258,52 @@ private struct PlayingBoard: View {
                     controlsHeight = height
                 }
         }
+        .onChange(of: model.lastGuess) {
+            // The new guess is at the top of the list, and its trains run above it.
+            withAnimation(reduceMotion ? nil : .smooth) { scrollPosition.scrollTo(edge: .top) }
+        }
+        .task(id: endingGame) { await openResults() }
     }
 
+    /// Opens the results of the game that just ended, once the crate has lifted off its station. Right away where there is
+    /// no lift to see. Leaving the screen before that cancels it.
+    private func openResults() async {
+        guard let game = endingGame else { return }
+        if showsRailway && !reduceMotion && !isVoiceOverOn {
+            guard (try? await Task.sleep(for: RailwayView.endingDuration)) != nil else { return }
+        }
+        endingGame = nil
+        onNavigate(.solved(game))
+    }
+
+    /// The day and the railway, and the guess list on its pane of glass. The railway stays below the toolbar while the
+    /// pane slides over it.
     private var clues: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let game = model.game {
-                    PlayingHeader(
-                        title: model.date?.title(),
-                        // Without the network pill, the header names the network.
-                        network: toolbarEdge != nil ? model.network.name : nil,
-                        puzzle: game.key.number,
-                        currentGuess: model.currentGuess,
-                        maxGuesses: game.maxGuesses,
-                        used: game.guesses.count,
-                        isPlaying: game.status == .playing
-                    )
+            VStack(spacing: 0) {
+                header
+                    // On top of the railway's sky.
+                    .zIndex(1)
+                if showsRailway, let railway = model.railway {
+                    RailwayView(state: railway, margins: railwayMargins, isCovered: isRailwayCovered) {
+                        hasNoRailway = true
+                    }
+                    .frame(height: railwayMargins.top + railwayHeight + railwayMargins.bottom)
+                    .visualEffect { [top = railwayMargins.top] railway, proxy in
+                        railway.offset(y: max(0, -top - proxy.frame(in: .scrollView).minY))
+                    }
+                    // Over the guesses, however wide the display is.
+                    .readableWidth()
+                    .padding(.top, -railwayMargins.top)
+                    .padding(.bottom, -railwayMargins.bottom)
                 } else {
                     EmptyView()
                 }
-                MysteryStationMarker(station: model.revealedStation)
-                    .padding(.top, isTabletop ? 12 : 24)
-                    .padding(.bottom, 8)
-                GuessList(
-                    rows: model.rows, arrangement: isTabletop ? .besideTrack : .stacked,
-                    stationName: model.changeStationName(of:))
-                if showsFirstGuessPrompt {
-                    FirstGuessPrompt(showsRoute: showsRoute)
-                        .transition(.opacity)
-                } else {
-                    EmptyView()
-                }
+                guesses
             }
-            // The route runs from the top of the empty board to the guess bar, so the board fills what is on screen.
-            .frame(minHeight: showsRoute ? max(visibleCluesHeight - cluesBottomPadding, 0) : nil, alignment: .top)
-            .horizontalPadding(16, verticalToolbar: toolbarEdge(for: .leading))
-            .padding(.bottom, cluesBottomPadding)
-            .readableWidth()
         }
         .scrollDismissesKeyboard(.interactively)
         .scrollPosition($scrollPosition)
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
-        } action: { _, height in
-            visibleCluesHeight = height
-        }
         // In one column the controls float over the bottom of the clues, as the toolbar does over the top: the last
         // guess scrolls clear of them, and the edge effect softens what passes beneath. The controls draw themselves.
         .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -291,6 +315,67 @@ private struct PlayingBoard: View {
         }
         .trackdownScrollEdges()
         .frame(minHeight: 0)
+        .onGeometryChange(for: CGSize.self) { proxy in
+            proxy.size
+        } action: { size in
+            cluesSize = size
+        }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if let game = model.game {
+            PlayingHeader(
+                title: model.date?.title(),
+                // Without the network pill, the header names the network.
+                network: toolbarEdge != nil ? model.network.name : nil,
+                puzzle: game.key.number,
+                currentGuess: model.currentGuess,
+                maxGuesses: game.maxGuesses,
+                used: game.guesses.count,
+                isPlaying: game.status == .playing
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .horizontalPadding(16, verticalToolbar: toolbarEdge(for: .leading))
+            .padding(.bottom, showsRailway ? 0 : 16)
+            .readableWidth()
+        } else {
+            EmptyView()
+        }
+    }
+
+    /// Beside a vertical toolbar the guesses have no padding. In a column that stops short of the toolbar the pane gives
+    /// them that room; in one that reaches it, the pane goes on beneath it.
+    private var paneOutset: EdgeInsets {
+        guard horizontalSizeClass != .compact, let edge = toolbarEdge(for: .leading) else { return EdgeInsets() }
+        return EdgeInsets(top: 0, leading: edge == .leading ? 16 : 0, bottom: 0, trailing: edge == .trailing ? 16 : 0)
+    }
+
+    private var guesses: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MysteryStationMarker(station: model.revealedStation)
+                .padding(.top, isTabletop ? 12 : 20)
+                .padding(.bottom, 8)
+            GuessList(
+                rows: model.rows, arrangement: isTabletop ? .besideTrack : .stacked,
+                stationName: model.changeStationName(of:))
+            if showsFirstGuessPrompt {
+                FirstGuessPrompt()
+                    .padding(.top, 20)
+                    .transition(.opacity)
+            } else {
+                EmptyView()
+            }
+        }
+        .horizontalPadding(16, verticalToolbar: toolbarEdge(for: .leading))
+        .padding(.bottom, 24)
+        .railwayGlassPane(outset: paneOutset)
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.frame(in: .scrollView).minY <= 0
+        } action: { isCovered in
+            isRailwayCovered = isCovered
+        }
+        .readableWidth()
     }
 
     private var controls: some View {
@@ -338,6 +423,7 @@ private struct PlayingBoard: View {
     private var bottomBar: some View {
         if let game = model.game, game.isOver {
             Button {
+                endingGame = nil
                 onNavigate(.solved(game.key))
             } label: {
                 Text("See results", bundle: .module, comment: "Button under a finished game that opens its results.")
@@ -358,9 +444,7 @@ private struct PlayingBoard: View {
                 }
                 GuessBar(text: $model.query, suggestions: model.suggestions, selection: $model.selection) {
                     Task {
-                        if await model.guess(), let key = model.key {
-                            onNavigate(.solved(key))
-                        }
+                        if await model.guess() { endingGame = model.key }
                     }
                 }
                 .disabled(!model.canGuess || model.isSubmitting)
@@ -588,8 +672,10 @@ struct ProblemView: View {
             }
             .font(TrackdownFont.title)
         } description: {
+            // In full ink: this also stands on the railway's ground, where a fainter text would not be readable.
             description
                 .font(TrackdownFont.callout)
+                .foregroundStyle(TrackdownColor.ink)
         } actions: {
             Button(action: retry) {
                 Text("Try again", bundle: .module, comment: "Retries loading the puzzle.")

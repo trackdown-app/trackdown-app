@@ -34,13 +34,9 @@ public struct GuessBar: View {
     private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
     private static let stackedMinHeight: CGFloat = 56
     /// Room between the field's leading edge and its magnifying glass.
-    private nonisolated static let fieldPadding: CGFloat = 18
+    private static let fieldPadding: CGFloat = 18
     /// The width the magnifying glass takes.
-    private nonisolated static let iconWidth: CGFloat = 20
-
-    /// How far the middle of the field's magnifying glass sits from the bar's leading edge, so a view above the bar
-    /// can point straight at it.
-    public nonisolated static var iconCenter: CGFloat { fieldPadding + iconWidth / 2 }
+    private static let iconWidth: CGFloat = 20
 
     private var barLayout: AnyLayout {
         isStacked ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
@@ -82,7 +78,12 @@ public struct GuessBar: View {
                 if !shownSuggestions.isEmpty {
                     SuggestionList(suggestions: shownSuggestions, selection: selection, onPick: pick)
                         .frame(height: 180)
-                        .glassEffect(.regular, in: ConcentricRectangle(corners: .concentric(minimum: .fixed(26))))
+                        // As much paint as the pane behind the guesses: on a small iPhone the railway's crate is right
+                        // behind the names.
+                        .glassEffect(
+                            .regular.tint(TrackdownColor.background.opacity(GlassPane.tint)),
+                            in: ConcentricRectangle(corners: .concentric(minimum: .fixed(26)))
+                        )
                         .glassEffectID("suggestions", in: glass)
                 }
                 barLayout {
@@ -196,7 +197,8 @@ private struct SuggestionRow: View {
                     if let detail = suggestion.detail {
                         Text(verbatim: detail)
                             .font(TrackdownFont.footnote)
-                            .foregroundStyle(TrackdownColor.muted)
+                            // The highlight leaves too little contrast for a fainter text.
+                            .foregroundStyle(isSelected ? TrackdownColor.ink : TrackdownColor.muted)
                     }
                 }
                 .lineLimit(nil)

@@ -19,6 +19,7 @@ let package = Package(
         .package(path: "../GameCore"),
         .package(path: "../DesignSystem"),
         .package(path: "../Notifications"),
+        .package(path: "../Railway"),
     ],
     targets: [
         .target(
@@ -28,6 +29,7 @@ let package = Package(
                 .product(name: "GameCore", package: "GameCore"),
                 .product(name: "DesignSystem", package: "DesignSystem"),
                 .product(name: "Notifications", package: "Notifications"),
+                .product(name: "Railway", package: "Railway"),
             ],
             resources: [
                 .process("Resources/Localizable.xcstrings")
@@ -41,6 +43,7 @@ let package = Package(
                 .product(name: "Analytics", package: "Analytics"),
                 .product(name: "GameCore", package: "GameCore"),
                 .product(name: "Notifications", package: "Notifications"),
+                .product(name: "Railway", package: "Railway"),
             ],
             swiftSettings: strictWarnings
         ),

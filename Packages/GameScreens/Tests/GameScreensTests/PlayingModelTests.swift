@@ -1,5 +1,6 @@
 import Foundation
 import GameCore
+import Railway
 import Testing
 
 @testable import GameScreens
@@ -148,6 +149,55 @@ struct PlayingModelTests {
         #expect(model.game?.status == .lost)
         #expect(model.lastGuess?.solved == false)
         #expect(model.currentGuess == 6)
+    }
+
+    // MARK: The railway
+
+    private static let key = GameKey(network: .nl, number: 142)
+
+    /// The trip the fake service gives a wrong guess.
+    private static func trip(from guess: StationCode) -> GuessTrip {
+        GuessTrip(guess: guess, correct: false, steps: [.ride(train: "IC", minutes: 30)])
+    }
+
+    @Test("The railway waits for the game, then shows the stored guesses in order")
+    func railwayOfRestoredGame() async throws {
+        let storage = MemoryGameStorage([Self.key: StoredGame(guesses: ["mt", "hlm"], archive: false, outcome: nil)])
+        let model = makeModel(storage: storage)
+        #expect(model.railway == nil)
+        await model.load()
+
+        #expect(
+            model.railway
+                == RailwayState(
+                    puzzle: Self.key, guesses: [Self.trip(from: "mt"), Self.trip(from: "hlm")], status: .playing))
+    }
+
+    @Test("The railway opens when the station is found")
+    func railwayOfSolvedGame() async throws {
+        let model = makeModel()
+        await model.load()
+        #expect(model.railway == RailwayState(puzzle: Self.key, guesses: [], status: .playing))
+
+        model.query = "Utrecht"
+        await model.guess()
+
+        let answer = GuessTrip(guess: "ut", correct: true, steps: [])
+        #expect(model.railway == RailwayState(puzzle: Self.key, guesses: [answer], status: .solved))
+    }
+
+    @Test("The railway opens after the last miss")
+    func railwayOfLostGame() async throws {
+        let stored: [StationCode] = ["mt", "hlm", "asdz", "asd", "gn"]
+        let storage = MemoryGameStorage([Self.key: StoredGame(guesses: stored, archive: false, outcome: nil)])
+        let model = makeModel(storage: storage)
+        await model.load()
+
+        model.query = "Zwolle"
+        await model.guess()
+
+        let trips = (stored + ["zl"]).map(Self.trip)
+        #expect(model.railway == RailwayState(puzzle: Self.key, guesses: trips, status: .lost))
     }
 
     @Test("Says a station is guessed when every match is")

@@ -23,6 +23,8 @@ The fixtures exercise the production screens and models. They do not test live A
 
 Fixture countdowns remain at zero so pixel audits sample stable text. Production countdown behavior is unchanged.
 
-`DesignSystemTests` checks every shipped text color pairing against WCAG's 4.5:1 contrast threshold in both appearances. Glass uses system materials, which supply the Reduce Transparency fallback. Custom guess, message and toast animations honor Reduce Motion.
+The [model railway](railway.md) is a drawing of the guess list, hidden from VoiceOver. It leaves the playing screen at accessibility text sizes, so the text gets the room. With Reduce Motion it does not animate or follow the phone. With Reduce Motion or VoiceOver the results open right after the last guess, without waiting for the crate.
+
+`DesignSystemTests` checks every shipped text color pairing against WCAG's 4.5:1 contrast threshold in both appearances, and the text on the guess list's pane of glass over black and over white. Glass uses system materials, which supply the Reduce Transparency fallback. Custom guess, message and toast animations honor Reduce Motion.
 
 Manual checks should include Reduce Motion and Reduce Transparency enabled in system settings, long station names, expanded trip details, the keyboard and matching stations at AX5, VoiceOver reading order and action hints, and sheet dismissal. The network toolbar pill displays a globe at accessibility sizes while retaining its full spoken label.

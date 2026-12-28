@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// The top of the playing screen: the puzzle's day, the progress dots and "Puzzle 142, guess 5 of 6".
+/// The top of the playing screen: the puzzle's day, the progress dots and "Puzzle 142, guess 5 of 6". It stands on the
+/// model railway's ground.
 struct PlayingHeader: View {
     /// The day, such as "Friday 6 November". `nil` while unknown.
     let title: String?
@@ -63,12 +64,12 @@ struct PlayingHeader: View {
         }
         .font(TrackdownFont.subheadline)
         .monospacedDigit()
-        .foregroundStyle(TrackdownColor.muted)
+        .foregroundStyle(TrackdownColor.heroMuted)
     }
 }
 
 /// One dot per guess on a line: filled for guesses used, a dark ring for the current guess, a light ring for the rest.
-/// The line is inked up to the current guess.
+/// The line is inked up to the current guess. For the railway's ground, ``TrackdownColor/hero``.
 struct ProgressDots: View {
     let count: Int
     let used: Int
@@ -89,7 +90,7 @@ struct ProgressDots: View {
         }
         .background(alignment: .leading) {
             ZStack(alignment: .leading) {
-                Capsule().fill(TrackdownColor.empty)
+                Capsule().fill(TrackdownColor.heroRule)
                 Capsule()
                     .fill(TrackdownColor.ink)
                     .frame(width: CGFloat(current) * (size + spacing))
@@ -106,8 +107,10 @@ struct ProgressDots: View {
             Circle().fill(TrackdownColor.ink)
         } else {
             Circle()
-                .strokeBorder(index == used && isPlaying ? TrackdownColor.ink : TrackdownColor.empty, lineWidth: 2.5)
-                .background { Circle().fill(TrackdownColor.background) }
+                .strokeBorder(
+                    index == used && isPlaying ? TrackdownColor.ink : TrackdownColor.heroRule, lineWidth: 2.5
+                )
+                .background { Circle().fill(TrackdownColor.hero) }
         }
     }
 }

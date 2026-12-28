@@ -8,6 +8,7 @@ import SwiftUI
 /// `TrackdownColor.hero`, the ground it is drawn on.
 public struct RailwayView: View {
     private let state: RailwayState
+    private let margins: RailwayMargins
     private let isCovered: Bool
     private let onFailure: () -> Void
     @State private var isSavingPower = ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -20,10 +21,15 @@ public struct RailwayView: View {
 
     /// - Parameters:
     ///   - state: What the railway shows.
+    ///   - margins: How far the drawing runs on past the railway, above and below it.
     ///   - isCovered: Whether something else on the screen hides the railway, so it need not follow the phone.
     ///   - onFailure: Called when this device cannot draw the railway, so the screen can go on without it.
-    public init(state: RailwayState, isCovered: Bool = false, onFailure: @escaping () -> Void = {}) {
+    public init(
+        state: RailwayState, margins: RailwayMargins = RailwayMargins(), isCovered: Bool = false,
+        onFailure: @escaping () -> Void = {}
+    ) {
         self.state = state
+        self.margins = margins
         self.isCovered = isCovered
         self.onFailure = onFailure
     }
@@ -33,7 +39,8 @@ public struct RailwayView: View {
             #if os(iOS)
                 RailwayCanvas(
                     settings: RailwayCanvasView.Settings(
-                        state: state, isDark: colorScheme == .dark, isStill: reduceMotion, followsTilt: followsTilt),
+                        state: state, isDark: colorScheme == .dark, isStill: reduceMotion, followsTilt: followsTilt,
+                        margins: margins),
                     onFailure: onFailure)
             #else
                 // The macOS build only exists so the package's tests run on the host.
