@@ -69,14 +69,16 @@ extension View {
     }
 }
 
-/// A glass sheet's content, clear of reserved regions, its corners following the sheet's.
+/// A glass sheet's content, clear of reserved regions.
+///
+/// The system clips it to the sheet's corners. A clip shape here would stop at the safe area, and cut scrolling content
+/// off above the sheet's bottom edge.
 private struct GlassSheetBody<Content: View>: View {
     let content: Content
 
     var body: some View {
         content
             .reservedContent()
-            .clipShape(ConcentricRectangle())
     }
 }
 
