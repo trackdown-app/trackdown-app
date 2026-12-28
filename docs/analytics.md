@@ -33,8 +33,10 @@ App-only events:
 | `network_changed` | `from_network`, `network` | The chosen network actually changes |
 | `network_notify_requested` | `network` | Notify me is tapped to turn it on for an upcoming network, whether or not notifications are allowed |
 | `how_to_play_opened` | `network` | How to play becomes the topmost screen |
+| `notification_permission` | `answer`: `granted` or `denied` | The player answers the system's notification prompt. A later change in the Settings app sends nothing |
+| `notification_opened` | `notification_id` | A notification from the server is tapped, also when that launches the app |
 
-Screen names are `playing`, `archive`, `choose_network`, `results`, `how_to_play`, `statistics`, `privacy` and `notifications`. Network and screen values are enums, so free-form text cannot enter these events. Full How to play content and Statistics remain separate tickets.
+Screen names are `playing`, `archive`, `choose_network`, `results`, `how_to_play`, `statistics`, `privacy` and `notifications`. Network and screen values are enums, so free-form text cannot enter these events. `notification_id` is the payload's `notificationId`: the campaign's id, the same for everyone who got it. Only a UUID is accepted; a notification without one sends no event. Full How to play content and Statistics remain separate tickets.
 
 The iOS result button uses `UIActivityViewController` because `ShareLink` has no completion callback. Only a successful completion sends `result_shared`; the Copy activity maps to `copied`, other activities to `shared`.
 

@@ -20,20 +20,25 @@ public final class NotificationSettings {
     @ObservationIgnored private let registrar: DeviceRegistrar
     @ObservationIgnored private let authorizer: any NotificationAuthorizer
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let onAnswer: (Bool) -> Void
     @ObservationIgnored private let logger = Logger(subsystem: "nl.trackdown.Trackdown", category: "notifications")
 
     /// - Parameters:
     ///   - registrar: Stores the topics and tells the server about them.
     ///   - authorizer: Where the permission comes from.
     ///   - defaults: Where the daily reminder choice is kept.
+    ///   - onAnswer: The player answered the system's prompt, with whether they allowed notifications. Not called for
+    ///     a change in the Settings app.
     public init(
         registrar: DeviceRegistrar,
         authorizer: any NotificationAuthorizer = SystemNotificationAuthorizer(),
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        onAnswer: @escaping (Bool) -> Void = { _ in }
     ) {
         self.registrar = registrar
         self.authorizer = authorizer
         self.defaults = defaults
+        self.onAnswer = onAnswer
         topics = registrar.topics
         wantsDailyReminder = defaults.bool(forKey: Self.dailyReminderKey)
     }
@@ -103,6 +108,7 @@ public final class NotificationSettings {
                 logger.error("Asking for notification permission failed: \(error, privacy: .public)")
             }
             await refresh()
+            if permission != .notDetermined { onAnswer(permission == .allowed) }
         }
         return permission == .allowed
     }

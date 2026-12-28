@@ -125,6 +125,11 @@ finished game close. After a yes there, the Notifications screen opens, because 
 on by default. New networks, News and each Notify me are topics on the server. The Daily
 reminder choice stays on the device; scheduling it is issue #90.
 
+`AppDelegate` is the notification center's delegate. A tapped notification becomes an
+`OpenedNotification` (in `Notifications`), which reads `link` and `notificationId` from the
+payload. The link opens like a website link, on a warm launch and a cold one. While the app
+is open, notifications still show as a banner and in the list.
+
 App Attest sends one call at a time, so the check waits for today's puzzle and a device
 call gets 10 seconds, to keep it from holding up the game.
 

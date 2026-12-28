@@ -81,6 +81,30 @@ struct NotificationSettingsTests {
         #expect(authorizer.requests == 2)
     }
 
+    @Test("Reports the player's answer to the prompt once", arguments: [true, false])
+    func reportsAnswer(allows: Bool) async {
+        let authorizer = FakeAuthorizer(answer: nil)
+        var answers: [Bool] = []
+        let settings = NotificationSettings(
+            registrar: device.launch(), authorizer: authorizer, defaults: device.defaults
+        ) { answers.append($0) }
+
+        // A prompt that failed has no answer.
+        await settings.set(.news, on: true)
+        #expect(answers.isEmpty)
+
+        authorizer.answer = allows ? .allowed : .denied
+        await settings.set(.news, on: true)
+        await settings.setDailyReminder(on: true)
+        #expect(answers == [allows])
+
+        // Changed in the Settings app.
+        authorizer.current = allows ? .denied : .allowed
+        await settings.refresh()
+        await settings.set(.newNetworks, on: true)
+        #expect(answers == [allows])
+    }
+
     // MARK: - Topics
 
     @Test("Turning a topic on asks once, stores it and asks Apple for a token")

@@ -17,7 +17,6 @@ struct RootView: View {
     @State private var fold: TrackdownFold?
     /// Whether the network picker shows as a popover from the network button, on a display wide enough for one.
     @State private var isChoosingNetwork = false
-    @State private var incomingURL: URL?
     @AppStorage("hasSeenHowToPlay") private var hasSeenHowToPlay = false
     /// The answer just given in the consent prompt, while its toast shows.
     @State private var consentToast: AnalyticsConsent?
@@ -109,14 +108,16 @@ struct RootView: View {
                 model.path.append(.chooseNetwork)
             }
             .onOpenURL { url in
-                guard PuzzleLink(url: url) != nil else { return }
-                destination = nil
-                incomingURL = url
+                guard let link = PuzzleLink(url: url) else { return }
+                model.incomingLink = link
             }
-            .task(id: incomingURL) {
-                guard let incomingURL, let link = PuzzleLink(url: incomingURL) else { return }
+            .task(id: model.incomingLink) {
+                guard let link = model.incomingLink else { return }
+                // Nothing may cover the puzzle that opens.
+                destination = nil
+                isChoosingNetwork = false
                 await model.open(link)
-                if !Task.isCancelled { self.incomingURL = nil }
+                if !Task.isCancelled { model.incomingLink = nil }
             }
             .onChange(of: screenEvent, initial: true) { _, event in
                 model.analytics.capture(event)

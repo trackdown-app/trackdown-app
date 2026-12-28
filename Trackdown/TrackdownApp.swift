@@ -44,6 +44,6 @@ struct TrackdownApp: App {
     private func rootView(_ model: AppModel) -> some View {
         RootView()
             .environment(model)
-            .onAppear { appDelegate.deviceRegistrar = model.deviceRegistrar }
+            .onAppear { appDelegate.model = model }
     }
 }
