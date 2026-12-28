@@ -1,4 +1,5 @@
 import Analytics
+import Foundation
 import GameCore
 import Testing
 
@@ -56,5 +57,22 @@ struct AnalyticsEventTests {
         let event = AnalyticsEvent.howToPlayOpened(network: .nl)
         #expect(event.name == "how_to_play_opened")
         #expect(event.properties == ["network": "nl"])
+    }
+
+    @Test(
+        "The notification prompt's answer is granted or denied",
+        arguments: [(AnalyticsEvent.PermissionAnswer.granted, "granted"), (.denied, "denied")])
+    func notificationPermission(answer: AnalyticsEvent.PermissionAnswer, value: String) {
+        let event = AnalyticsEvent.notificationPermission(answer)
+        #expect(event.name == "notification_permission")
+        #expect(event.properties == ["answer": .string(value)])
+    }
+
+    @Test("Opening a notification contains only the campaign's id, as the server writes it")
+    func notificationOpened() throws {
+        let id = "7f1c2a4e-3b5d-4c6f-8a9b-0c1d2e3f4a5b"
+        let event = AnalyticsEvent.notificationOpened(id: try #require(UUID(uuidString: id)))
+        #expect(event.name == "notification_opened")
+        #expect(event.properties == ["notification_id": .string(id)])
     }
 }

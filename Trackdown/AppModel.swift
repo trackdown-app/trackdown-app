@@ -52,6 +52,9 @@ final class AppModel {
     /// The main navigation stack.
     var path: [Route] = []
 
+    /// A destination from outside the app, a website link or a tapped notification, until `RootView` has opened it.
+    var incomingLink: PuzzleLink?
+
     @ObservationIgnored private let networkChoice: NetworkChoice
     /// The last past puzzle's playing screen, reused while that puzzle stays open.
     @ObservationIgnored private var archivedPlaying: PlayingModel?
@@ -82,7 +85,9 @@ final class AppModel {
         ) {
             UIApplication.shared.registerForRemoteNotifications()
         }
-        notifications = NotificationSettings(registrar: deviceRegistrar)
+        notifications = NotificationSettings(registrar: deviceRegistrar) { isAllowed in
+            analyticsSettings.client.capture(.notificationPermission(isAllowed ? .granted : .denied))
+        }
         self.games = games
         self.networkChoice = networkChoice
         playing = PlayingModel(
@@ -194,6 +199,12 @@ final class AppModel {
             else { return }
             path = [.archivedPuzzle(puzzle)]
         }
+    }
+
+    /// The player tapped a notification. One without a link leaves the app where it was.
+    func open(_ notification: OpenedNotification) {
+        if let id = notification.id { analytics.capture(.notificationOpened(id: id)) }
+        if let link = notification.link { incomingLink = link }
     }
 
     /// The player tapped Notify me on a network still to come.

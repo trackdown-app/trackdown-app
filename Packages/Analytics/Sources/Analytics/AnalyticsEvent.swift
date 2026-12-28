@@ -1,3 +1,4 @@
+import Foundation
 import GameCore
 
 /// Safe puzzle metadata shared with the website. Never contains stations, trips or player text.
@@ -35,6 +36,12 @@ public enum AnalyticsEvent: Sendable, Hashable {
         case notifications
     }
 
+    /// The player's answer to the system's notification prompt.
+    public enum PermissionAnswer: String, Sendable, Hashable, CaseIterable {
+        case granted
+        case denied
+    }
+
     case puzzleStarted(PuzzleEventProperties)
     case guessMade(PuzzleEventProperties, guessNumber: Int)
     case puzzleSolved(PuzzleEventProperties, guessesUsed: Int)
@@ -45,6 +52,9 @@ public enum AnalyticsEvent: Sendable, Hashable {
     case networkChanged(from: Network, to: Network)
     case networkNotifyRequested(UpcomingNetwork)
     case howToPlayOpened(network: Network)
+    case notificationPermission(PermissionAnswer)
+    /// `id` is the campaign's, the same for everyone who got the notification.
+    case notificationOpened(id: UUID)
 
     public var name: String {
         switch self {
@@ -58,6 +68,8 @@ public enum AnalyticsEvent: Sendable, Hashable {
         case .networkChanged: "network_changed"
         case .networkNotifyRequested: "network_notify_requested"
         case .howToPlayOpened: "how_to_play_opened"
+        case .notificationPermission: "notification_permission"
+        case .notificationOpened: "notification_opened"
         }
     }
 
@@ -79,6 +91,11 @@ public enum AnalyticsEvent: Sendable, Hashable {
             return ["network": .string(network.rawValue)]
         case .howToPlayOpened(let network):
             return ["network": .string(network.rawValue)]
+        case .notificationPermission(let answer):
+            return ["answer": .string(answer.rawValue)]
+        case .notificationOpened(let id):
+            // Lower case, as the server writes it, so the two can be matched.
+            return ["notification_id": .string(id.uuidString.lowercased())]
         }
     }
 }
