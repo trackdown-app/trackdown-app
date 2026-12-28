@@ -141,3 +141,8 @@ final class MemoryGameStorage: GameStorage {
         games.withLock { $0[key] = game }
     }
 }
+
+/// Schedules nothing.
+struct FakeReminderCenter: ReminderCenter {
+    func replaceReminders(with dates: [Date]) async throws {}
+}

@@ -97,6 +97,14 @@
         "nl" : { "stringUnit" : { "state" : "translated", "value" : "Als er een nieuw station te raden is" } }
       }
     },
+    "Reminder time" : {
+      "comment" : "Label of the picker for when the daily reminder comes.",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Uhrzeit der Erinnerung" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Heure du rappel" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Tijd van de herinnering" } }
+      }
+    },
     "New networks" : {
       "comment" : "Notification setting: a new rail network to play.",
       "localizations" : {

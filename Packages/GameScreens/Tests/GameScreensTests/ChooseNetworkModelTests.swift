@@ -29,6 +29,7 @@ struct ChooseNetworkModelTests {
                 environment: .development, server: try #require(URL(string: "https://trackdown.nl")),
                 service: FakeDeviceService(), networkChoice: NetworkChoice(defaults: defaults), defaults: defaults,
                 requestToken: {}),
+            reminder: DailyReminder(center: FakeReminderCenter(), defaults: defaults),
             authorizer: authorizer, defaults: defaults)
     }
 

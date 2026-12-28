@@ -66,6 +66,11 @@ public struct NotificationsView: View {
                     "When there is a new station to find", bundle: .module,
                     comment: "Under the Daily reminder notification setting.")
             }
+            if settings.isDailyReminderOn {
+                ReminderTimePicker(settings: settings)
+            } else {
+                EmptyView()
+            }
             topicToggle(.newNetworks) {
                 Text("New networks", bundle: .module, comment: "Notification setting: a new rail network to play.")
             } detail: {
@@ -125,6 +130,45 @@ private struct NotificationToggle: View {
         .tint(TrackdownColor.line1)
         .padding(20)
         .background { ConcentricRectangle(corners: .concentric(minimum: .fixed(26))).fill(TrackdownColor.surface) }
+    }
+}
+
+/// The time of the daily reminder, on its own surface under the setting.
+private struct ReminderTimePicker: View {
+    private let settings: NotificationSettings
+    /// The time on an arbitrary day, for the system's picker.
+    @State private var date: Date
+
+    init(settings: NotificationSettings) {
+        self.settings = settings
+        date = settings.dailyReminderTime.date
+    }
+
+    var body: some View {
+        DatePicker(selection: $date, displayedComponents: .hourAndMinute) {
+            Text("Reminder time", bundle: .module, comment: "Label of the picker for when the daily reminder comes.")
+                .font(TrackdownFont.title3)
+                .foregroundStyle(TrackdownColor.ink)
+        }
+        .tint(TrackdownColor.line1)
+        .padding(20)
+        .background { ConcentricRectangle(corners: .concentric(minimum: .fixed(26))).fill(TrackdownColor.surface) }
+        .onChange(of: date) { _, date in
+            Task { await settings.setDailyReminderTime(ReminderTime(date)) }
+        }
+    }
+}
+
+extension ReminderTime {
+    /// This time on a day without a clock change.
+    fileprivate var date: Date {
+        let components = DateComponents(year: 2001, month: 1, day: 1, hour: hour, minute: minute)
+        return Calendar(identifier: .gregorian).date(from: components) ?? .distantPast
+    }
+
+    fileprivate init(_ date: Date) {
+        let components = Calendar(identifier: .gregorian).dateComponents([.hour, .minute], from: date)
+        self.init(hour: components.hour ?? 0, minute: components.minute ?? 0)
     }
 }
 

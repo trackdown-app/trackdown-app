@@ -36,6 +36,8 @@
                         ? ["mt", "ut"]
                         : screen == "missed" ? ["mt", "asd", "gn", "hlm", "zl", "asdz"] : ["mt"]
                     for guess in guesses { try await value.store.submit(guess, to: value.key) }
+                    // Turned on, the daily reminder shows its time picker too.
+                    if screen == "notifications" { await value.notifications.setDailyReminder(on: true) }
                     fixture = value
                 } catch {
                     assertionFailure("Accessibility fixture failed: \(error)")
@@ -116,6 +118,7 @@
                 registrar: DeviceRegistrar(
                     environment: .development, server: URL(string: "https://trackdown.nl")!,
                     service: AccessibilityDeviceService(), defaults: defaults, requestToken: {}),
+                reminder: DailyReminder(center: AccessibilityReminderCenter(), defaults: defaults),
                 authorizer: AccessibilityAuthorizer(fixed: permission), defaults: defaults)
         }
     }
@@ -125,6 +128,10 @@
 
         func permission() async -> NotificationPermission { fixed }
         func request() async throws {}
+    }
+
+    private struct AccessibilityReminderCenter: ReminderCenter {
+        func replaceReminders(with dates: [Date]) async throws {}
     }
 
     private nonisolated struct AccessibilityDeviceService: DeviceService {

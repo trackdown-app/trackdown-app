@@ -85,13 +85,20 @@ final class AppModel {
         ) {
             UIApplication.shared.registerForRemoteNotifications()
         }
-        notifications = NotificationSettings(registrar: deviceRegistrar) { isAllowed in
+        notifications = NotificationSettings(
+            registrar: deviceRegistrar, reminder: DailyReminder(networkChoice: networkChoice)
+        ) { isAllowed in
             analyticsSettings.client.capture(.notificationPermission(isAllowed ? .granted : .denied))
         }
         self.games = games
         self.networkChoice = networkChoice
         playing = PlayingModel(
             network: networkChoice.network, store: games, service: service, analytics: analyticsSettings.client)
+    }
+
+    /// Today's puzzle of the current network once its game is over, or `nil` while there is still something to play.
+    var finishedToday: Puzzle? {
+        games.todaysGame(network: network)?.isOver == true ? games.today[network] : nil
     }
 
     /// The Solved or Missed sheet of the finished game `key`.

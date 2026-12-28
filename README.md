@@ -74,7 +74,7 @@ Packages/
   DesignSystem/       Design tokens and Liquid Glass components
   GameScreens/        Game screens and their models (Playing, Results, Statistics, Choose network, Archive)
   Analytics/          Analytics protocol on top of PostHog
-  Notifications/      Push notification topics, and keeping the device registered with the server
+  Notifications/      Push notification topics, keeping the device registered with the server, and the daily reminder
 ```
 
 Feature code goes in a package. The app target only builds the configuration and passes it to the packages.
@@ -123,7 +123,16 @@ turns something on for the first time (Notify me on an upcoming network, or a se
 the Notifications screen, opened from How to play), or else when the results of the first
 finished game close. After a yes there, the Notifications screen opens, because nothing is
 on by default. New networks, News and each Notify me are topics on the server. The Daily
-reminder choice stays on the device; scheduling it is issue #90.
+reminder stays on the device.
+
+`DailyReminder` (also in `Notifications`) schedules it as local notifications, one for each
+of the next 30 days, because a repeating one cannot skip a day. Someone who does not open
+the app for 30 days gets no more of them. A reminder comes at the time the player picked
+(09:00 by default) on their own clock, or at midnight in Amsterdam if that day's puzzle is
+not out by then, as in East Asia and Oceania. The puzzle the player finished on the network
+being played is skipped. Everything is scheduled again when the app opens, when a game ends,
+and when the setting, the network or the time zone changes. A player who travels without
+opening the app gets the reminders at the same time of day in the new time zone.
 
 `AppDelegate` is the notification center's delegate. A tapped notification becomes an
 `OpenedNotification` (in `Notifications`), which reads `link` and `notificationId` from the

@@ -19,6 +19,19 @@ struct PuzzleCalendarTests {
     }
 
     @Test(
+        "A puzzle comes out at midnight in Amsterdam, in winter and summer time",
+        arguments: [
+            ("2026-03-29", "2026-03-28T23:00:00Z"),
+            ("2026-03-30", "2026-03-29T22:00:00Z"),
+            ("2026-10-25", "2026-10-24T22:00:00Z"),
+            ("2026-10-26", "2026-10-25T23:00:00Z"),
+        ])
+    func start(of day: String, expected: String) throws {
+        let day = try #require(PuzzleDate(iso8601: day))
+        #expect(PuzzleCalendar.start(of: day) == (try .iso(expected)))
+    }
+
+    @Test(
         "Next puzzle is at the next Amsterdam midnight, across clock changes",
         arguments: [
             // Winter time, UTC+1.

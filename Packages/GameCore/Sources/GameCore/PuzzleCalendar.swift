@@ -20,6 +20,11 @@ public enum PuzzleCalendar {
         return PuzzleDate(year: components.year ?? 0, month: components.month ?? 0, day: components.day ?? 0)
     }
 
+    /// When the puzzle of `day` comes out: midnight in Amsterdam.
+    public static func start(of day: PuzzleDate) -> Date {
+        calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) ?? .distantFuture
+    }
+
     /// When the puzzle day after the one `date` falls on starts: the next midnight in Amsterdam.
     ///
     /// Days are 23 or 25 hours long when the clocks change, so this is not `date` plus a day's worth of seconds.

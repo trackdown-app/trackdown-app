@@ -8,6 +8,7 @@ let strictWarnings: [SwiftSetting] =
 
 let package = Package(
     name: "Notifications",
+    defaultLocalization: "en",
     // macOS only so CI can run the tests on the host with `swift test`.
     platforms: [.iOS("27.0"), .macOS("27.0")],
     products: [
@@ -21,6 +22,9 @@ let package = Package(
             name: "Notifications",
             dependencies: [
                 .product(name: "GameCore", package: "GameCore")
+            ],
+            resources: [
+                .process("Resources/Localizable.xcstrings")
             ],
             swiftSettings: strictWarnings
         ),
