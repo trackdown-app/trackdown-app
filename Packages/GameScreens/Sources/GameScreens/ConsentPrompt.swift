@@ -64,7 +64,6 @@ private struct ConsentPromptPresentation: ViewModifier {
             .sheet(isPresented: .constant(isPresented && !isCard)) {
                 ConsentPrompt(onChoose: onChoose)
                     .reservedContent()
-                    .clipShape(ConcentricRectangle())
             }
     }
 }

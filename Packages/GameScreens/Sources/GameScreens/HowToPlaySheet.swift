@@ -21,8 +21,10 @@ public struct HowToPlaySheet: View {
 
     public var body: some View {
         NavigationStack(path: $path) {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 GlassSheetHeader { TrackdownIcon.howToPlay.title }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 24)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         HowToPlayRules()
@@ -53,12 +55,13 @@ public struct HowToPlaySheet: View {
                             }
                         }
                     }
+                    // Inside the scroll view, so the content scrolls to the sheet's edges.
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
                     .padding(.bottom, 24)
                 }
                 .trackdownScrollEdges()
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 24)
             #if os(iOS)
                 // The sheet's glass is the background.
                 .containerBackground(.clear, for: .navigation)
