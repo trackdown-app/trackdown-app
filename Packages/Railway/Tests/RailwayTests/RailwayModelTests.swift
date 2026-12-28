@@ -125,6 +125,20 @@ struct RailwayCameraTests {
         }
     }
 
+    @Test("Draws the same railway between its margins")
+    func margins() {
+        let margins = RailwayMargins(top: 200, bottom: 28)
+        let plain = RailwayCamera(size: CGSize(width: 393, height: 330))
+        let wide = RailwayCamera(size: CGSize(width: 393, height: 558), margins: margins)
+        // As large as without margins.
+        #expect(abs(wide.visibleHeight / 558 - plain.visibleHeight / 330) < 0.0001)
+        // And in the same place, counted from where the top margin ends.
+        let point = SIMD4<Float>(-10, 0, 3, 1)
+        let plainY = (0.5 - (plain.transform.inverse * point).y / plain.visibleHeight) * 330
+        let wideY = (0.5 - (wide.transform.inverse * point).y / wide.visibleHeight) * 558
+        #expect(abs(wideY - 200 - plainY) < 0.01)
+    }
+
     @Test(
         "Keeps the crate's question mark in view however far the phone is tilted",
         arguments: [SIMD2<Float>(1, 1), [1, -1], [-1, 1], [-1, -1]])

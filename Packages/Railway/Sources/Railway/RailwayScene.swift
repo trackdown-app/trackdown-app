@@ -26,6 +26,7 @@ final class RailwayScene {
     private var trips: [StationCode: (plan: RailwayTrip, entity: Entity)] = [:]
     private var state: RailwayState?
     private var size = CGSize(width: 1, height: 1)
+    private var margins = RailwayMargins()
     /// Where the camera leans now, and where it is going.
     private var lean = (now: SIMD2<Float>.zero, target: SIMD2<Float>.zero)
 
@@ -107,9 +108,10 @@ final class RailwayScene {
         return !hasArrived
     }
 
-    func setSize(_ size: CGSize) {
-        guard size != self.size else { return }
+    func setSize(_ size: CGSize, margins: RailwayMargins = RailwayMargins()) {
+        guard size != self.size || margins != self.margins else { return }
         self.size = size
+        self.margins = margins
         placeCamera()
     }
 
@@ -129,7 +131,7 @@ final class RailwayScene {
     }
 
     private func placeCamera() {
-        let view = RailwayCamera(size: size, lean: lean.now)
+        let view = RailwayCamera(size: size, margins: margins, lean: lean.now)
         camera.transform = Transform(matrix: view.transform)
         var lens = OrthographicCameraComponent()
         lens.near = 1

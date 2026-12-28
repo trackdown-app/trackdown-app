@@ -207,7 +207,7 @@ struct RootView: View {
         }
         // The playing screen arranges itself around an active fold.
         .reservedContent(spreadsAcrossFold: true)
-        .background { TrackdownColor.background.ignoresSafeArea() }
+        .background { TrackdownColor.hero.ignoresSafeArea() }
         .navigationDestination(for: Route.self) { route in
             Group {
                 switch route {
@@ -225,7 +225,7 @@ struct RootView: View {
                 }
             }
             .reservedContent(spreadsAcrossFold: route.isPuzzle)
-            .background { TrackdownColor.background.ignoresSafeArea() }
+            .background { (route.isPuzzle ? TrackdownColor.hero : TrackdownColor.background).ignoresSafeArea() }
         }
     }
 

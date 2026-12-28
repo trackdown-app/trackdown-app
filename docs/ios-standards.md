@@ -152,5 +152,6 @@ In SDK 27, SwiftUI's result builders (including `@ViewBuilder`) are unified unde
   - Custom floating controls: `.glassEffect()` (with a shape or `.tint` when needed). Group neighboring glass elements in a `GlassEffectContainer` so they blend and morph together; use `glassEffectID` for transitions.
 - Never fake glass: no `.ultraThinMaterial` / `.regularMaterial` backgrounds, `.blur` modifiers, `UIVisualEffectView` or semi-transparent fills meant to look like glass.
 - Glass is for the navigation and controls layer floating above content, not for content itself (cards, list rows, game board). Do not stack glass on glass.
+  - One exception: on the playing screen the guess list lies on a single pane, `railwayGlassPane()`, that slides over the [model railway](railway.md#on-the-playing-screen). It is one pane behind the whole list, never glass per row, and its strong tint keeps text at 4.5:1 whatever is behind it (`TrackdownColorTests`). Use it nowhere else.
 - Shared glass components belong in `DesignSystem`, so screens use one component rather than repeating modifiers.
 - Check Reduce Transparency and Increase Contrast; system glass handles them, custom tints must stay legible.

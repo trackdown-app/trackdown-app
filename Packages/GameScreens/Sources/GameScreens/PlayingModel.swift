@@ -3,6 +3,7 @@ import DesignSystem
 import Foundation
 import GameCore
 import Observation
+import Railway
 
 /// Which puzzle a ``PlayingModel`` plays.
 public enum PlayedPuzzle: Sendable, Hashable {
@@ -166,23 +167,33 @@ public final class PlayingModel {
     /// The mystery station's name, once the finished game is revealed.
     public var revealedStation: String? { reveal.map { name(of: $0.station) } }
 
+    /// Every guess with its trip, oldest first. Once the game is revealed, every change names its station.
+    private var trips: [GuessTrip] {
+        guard var trips = game?.trips else { return [] }
+        for (index, guess) in (reveal?.guesses ?? []).enumerated()
+        where trips.indices.contains(index) && trips[index].guess == guess.guess {
+            trips[index].steps = guess.steps
+        }
+        return trips
+    }
+
     /// Every guess with its trip, newest first. Once the game is revealed, every change names its station.
     public var rows: [GuessRow] {
-        guard let trips = game?.trips else { return [] }
-        let revealed = reveal?.guesses
-        return trips.enumerated().reversed().map { index, trip in
-            var steps = trip.steps
-            if let revealed, revealed.indices.contains(index), revealed[index].guess == trip.guess {
-                steps = revealed[index].steps
-            }
-            return GuessRow(
+        trips.enumerated().reversed().map { index, trip in
+            GuessRow(
                 number: index + 1,
                 code: trip.guess,
                 station: name(of: trip.guess),
-                steps: steps,
+                steps: trip.steps,
                 correct: trip.correct
             )
         }
+    }
+
+    /// What the model railway shows: the same guesses as ``rows``. `nil` until the game is loaded.
+    public var railway: RailwayState? {
+        guard let game, game.status != .restoring else { return nil }
+        return RailwayState(puzzle: game.key, guesses: trips, status: game.status)
     }
 
     /// The display name of `code`, or the code itself while the station list is not loaded.

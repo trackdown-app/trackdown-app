@@ -10,6 +10,16 @@ The website's side is [`docs/railway.md` in trackdown-website](https://github.co
 
 `RailwayState` is made from what the guess list has, and nothing else. So the drawing cannot give the station away: an unknown change is a platform with a "?", and the station under the crate is the same model for every puzzle.
 
+## On the playing screen
+
+`PlayingView` is the railway's stage. The whole screen has the railway's ground color, `hero`. The header stands on it, the railway stays below the toolbar, and the guess list slides over it on one pane of glass (`railwayGlassPane()`). A new guess scrolls the list back, so its trains are in sight.
+
+- **Its height** is at most 38% of the clues' height, so a guess fits below it. The keyboard makes it smaller; the suggestions do not, or it would jump with every letter. On the smallest iPhones the list has to be scrolled to read a guess while the keyboard is up.
+- **Beside a side toolbar**, as on iPhone Duo, the pane slides under the toolbar where the column reaches it, and sticks out 16 points where it does not. The railway keeps to the guesses' column.
+- **Its drawing is larger than the railway** (`RailwayMargins`): the sky goes on behind the header, so the crate flies off the screen, and the tracks go on behind the pane's round corners.
+- **It leaves** at accessibility text sizes, in iPhone Duo's tabletop pose, at a compact height, and when it cannot be drawn. The guess list has the whole screen then.
+- **The ending.** `RailwayView.endingDuration` after the last guess the results open. They open right away with Reduce Motion, with VoiceOver and where there is no railway. "See results" does not wait either. A finished game that is opened again shows the station without the lift.
+
 ## The tracks
 
 `RailwayLayout` lays a trip on its track:

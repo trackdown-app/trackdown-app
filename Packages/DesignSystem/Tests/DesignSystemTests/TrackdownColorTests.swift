@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 
+@testable import DesignSystem
+
 /// Reads `Colors.xcassets` from the package sources, so the checks run on the values the app ships.
 @Suite("Brand colors")
 struct TrackdownColorTests {
@@ -86,6 +88,22 @@ struct TrackdownColorTests {
         let background = try #require(try Self.catalogColor(pair.background)[appearance.rawValue])
         let ratio = text.contrast(with: background)
         #expect(ratio >= 4.5, "\(pair.testDescription), \(appearance): \(ratio)")
+    }
+
+    /// The railway passes behind the pane in all its colors, so the pane's paint alone has to keep text readable: also
+    /// over the darkest and the lightest there is.
+    @Test(
+        "Text on the pane of glass meets 4.5:1 contrast whatever is behind it",
+        arguments: ["Ink", "Muted"], Appearance.allCases)
+    func paneContrast(name: String, appearance: Appearance) throws {
+        let text = try #require(try Self.catalogColor(name)[appearance.rawValue])
+        let paint = try #require(try Self.catalogColor("Background")[appearance.rawValue])
+        for behind in [0.0, 1.0] {
+            func mix(_ channel: Double) -> Double { channel * GlassPane.tint + behind * (1 - GlassPane.tint) }
+            let pane = RGB(red: mix(paint.red), green: mix(paint.green), blue: mix(paint.blue))
+            let ratio = text.contrast(with: pane)
+            #expect(ratio >= 4.5, "\(name) over \(behind), \(appearance): \(ratio)")
+        }
     }
 
     // MARK: Catalog parsing

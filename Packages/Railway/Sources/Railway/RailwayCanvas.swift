@@ -31,6 +31,7 @@
             var isStill: Bool
             /// Whether the camera leans along as the phone is tilted.
             var followsTilt: Bool
+            var margins: RailwayMargins
         }
 
         var settings: Settings? {
@@ -56,6 +57,10 @@
         override init(frame: CGRect) {
             super.init(frame: frame)
             isUserInteractionEnabled = false
+            // While the keyboard makes the view larger or smaller, the drawing keeps its shape: it holds on to the corner
+            // the camera frames the railway from, and the screen's ground fills the rest.
+            contentMode = .bottomRight
+            clipsToBounds = true
             // Until the first frame the screen's own ground shows.
             layer.isHidden = true
             loading = Task { [weak self] in await self?.load() }
@@ -101,6 +106,7 @@
             guard let scene = renderer?.scene, let settings else { return }
             if settings.isStill != previous?.isStill { scene.setStill(settings.isStill) }
             if settings.isDark != previous?.isDark { scene.setDark(settings.isDark) }
+            if settings.margins != previous?.margins { resize() }
             if settings.followsTilt != previous?.followsTilt { followTilt(settings.followsTilt) }
             scene.setState(settings.state)
             wake()
@@ -137,7 +143,7 @@
             let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
             metalLayer.contentsScale = scale
             if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
-            scene.setSize(bounds.size)
+            scene.setSize(bounds.size, margins: settings?.margins ?? RailwayMargins())
             wake()
         }
 
