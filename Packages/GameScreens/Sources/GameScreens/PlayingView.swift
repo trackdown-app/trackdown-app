@@ -346,8 +346,8 @@ private struct PlayingBoard: View {
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
-            .tint(TrackdownColor.ink)
-            .foregroundStyle(TrackdownColor.background)
+            .tint(TrackdownColor.action)
+            .foregroundStyle(TrackdownColor.onAction)
         } else {
             VStack(spacing: 10) {
                 if let message = model.message {
@@ -598,8 +598,8 @@ struct ProblemView: View {
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
-            .tint(TrackdownColor.ink)
-            .foregroundStyle(TrackdownColor.background)
+            .tint(TrackdownColor.action)
+            .foregroundStyle(TrackdownColor.onAction)
         }
         .foregroundStyle(TrackdownColor.ink)
     }

@@ -39,8 +39,8 @@ public struct HowToPlaySheet: View {
                         .buttonStyle(.glassProminent)
                         .buttonBorderShape(.capsule)
                         .controlSize(.large)
-                        .tint(TrackdownColor.ink)
-                        .foregroundStyle(TrackdownColor.background)
+                        .tint(TrackdownColor.action)
+                        .foregroundStyle(TrackdownColor.onAction)
                         VStack(spacing: 4) {
                             settingsLink(to: .notifications) {
                                 Text(

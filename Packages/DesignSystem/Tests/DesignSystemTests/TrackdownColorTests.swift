@@ -16,6 +16,7 @@ struct TrackdownColorTests {
 
     static let names = [
         "Background", "Surface", "Soft", "Ink", "Muted", "Rule", "Empty", "Grid", "Line1", "Line2", "Line3", "OnLine",
+        "Action", "OnAction", "Hero", "HeroMuted", "HeroSoft", "HeroRule",
     ]
 
     /// Every color used as text, on every color it is drawn on.
@@ -33,6 +34,12 @@ struct TrackdownColorTests {
         Pair(text: "OnLine", background: "Line1"),
         Pair(text: "OnLine", background: "Line2"),
         Pair(text: "OnLine", background: "Line3"),
+        Pair(text: "OnAction", background: "Action"),
+        // The ground under the model railway.
+        Pair(text: "Ink", background: "Hero"),
+        Pair(text: "Ink", background: "HeroSoft"),
+        Pair(text: "HeroMuted", background: "Hero"),
+        Pair(text: "HeroMuted", background: "HeroSoft"),
     ]
 
     @Test("Catalog has every brand color with a light and a dark value", arguments: names)
@@ -41,14 +48,27 @@ struct TrackdownColorTests {
         #expect(values.keys.sorted() == ["dark", "light"])
     }
 
-    @Test("Brand values match the brand sheet")
-    func matchesBrandSheet() throws {
+    @Test("Brand values match the website's")
+    func matchesWebsite() throws {
         let expected: [String: (light: String, dark: String)] = [
-            "Background": ("F6F7F5", "14181D"),
-            "Ink": ("15181C", "EEF1EE"),
-            "Line1": ("2F45D8", "8394FF"),
+            "Background": ("F8F8FD", "100D2B"),
+            "Surface": ("FFFFFF", "1A1642"),
+            "Rule": ("D6D5E8", "322C66"),
+            "Ink": ("17133F", "F2F0FF"),
+            "Muted": ("4B4870", "B2ADD9"),
+            "Soft": ("ECEBF7", "262057"),
+            "Empty": ("BBB9D6", "544D8C"),
+            "Grid": ("E0DFF0", "241F52"),
+            "Line1": ("2F45D8", "8E9DFF"),
             "Line2": ("B8236F", "F27AB6"),
             "Line3": ("0B7F5A", "4FD3A0"),
+            "OnLine": ("FFFFFF", "100D2B"),
+            "Action": ("17133F", "FFC629"),
+            "OnAction": ("FFFFFF", "17133F"),
+            "Hero": ("FFC629", "221A70"),
+            "HeroMuted": ("3D3560", "C5C0F0"),
+            "HeroSoft": ("FFDC7A", "352B92"),
+            "HeroRule": ("A87A00", "6A60C4"),
         ]
         for (name, hex) in expected {
             let values = try Self.catalogColor(name)

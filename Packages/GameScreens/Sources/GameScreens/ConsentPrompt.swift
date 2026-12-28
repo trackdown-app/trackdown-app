@@ -213,8 +213,8 @@ struct ConsentPrompt: View {
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
-            .tint(TrackdownColor.ink)
-            .foregroundStyle(TrackdownColor.background)
+            .tint(TrackdownColor.action)
+            .foregroundStyle(TrackdownColor.onAction)
             Button {
                 onChoose(.declined)
             } label: {
