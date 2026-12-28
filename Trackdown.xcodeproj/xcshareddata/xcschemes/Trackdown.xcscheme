@@ -98,6 +98,16 @@
                ReferencedContainer = "container:Packages/Notifications">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "RailwayTests"
+               BuildableName = "RailwayTests"
+               BlueprintName = "RailwayTests"
+               ReferencedContainer = "container:Packages/Railway">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

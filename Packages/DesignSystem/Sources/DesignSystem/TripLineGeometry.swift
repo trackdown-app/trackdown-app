@@ -79,9 +79,11 @@ enum TripLineLabelFit: Sendable, Hashable {
 /// line's end. Its length is the trip's share of ``fullTrackMinutes`` (at least ``minimumFraction``
 /// of the track). The guess dot and change rings keep their size; the ride segments share what is left
 /// in proportion to their minutes, with a short ride kept wide enough to show (see ``rideWidths(pieces:available:metrics:)``).
-struct TripLineGeometry: Sendable, Hashable {
+///
+/// Its scale is public, so the model railway above the guess list lays its trips out on the same one.
+public struct TripLineGeometry: Sendable, Hashable {
     /// A trip this long fills the whole track.
-    static let fullTrackMinutes = 150
+    public static let fullTrackMinutes = 150
     /// The shortest line, as a fraction of the track, so even a one-stop trip stays visible.
     static let minimumFraction = 0.14
 
@@ -98,7 +100,7 @@ struct TripLineGeometry: Sendable, Hashable {
     var bar: CGRect
 
     /// The line's length as a fraction of the track: `totalMinutes / 150`, clamped to 14 %...100 %.
-    static func lineFraction(totalMinutes: Int) -> Double {
+    public static func lineFraction(totalMinutes: Int) -> Double {
         let fraction = Double(totalMinutes) / Double(fullTrackMinutes)
         return min(1, max(minimumFraction, fraction))
     }
