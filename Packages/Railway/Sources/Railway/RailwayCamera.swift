@@ -20,9 +20,16 @@ struct RailwayCamera: Sendable, Equatable {
     /// How many world units fit in the view's height.
     let visibleHeight: Float
 
-    /// - Parameter size: The size of the view the railway fills.
-    init(size: CGSize) {
-        let (turn, rise) = (Self.azimuth, Self.pitch)
+    /// How far a full lean moves the camera around the table and over it, in radians. The website's mouse moves it half as
+    /// far; a phone in the hand can take more.
+    static let leanReach = SIMD2<Float>(0.18, 0.1)
+
+    /// - Parameters:
+    ///   - size: The size of the view the railway fills.
+    ///   - lean: How far the camera has moved with the phone, from -1 to 1: x to the left around the table, y up over it.
+    init(size: CGSize, lean: SIMD2<Float> = .zero) {
+        let turn = Self.azimuth + lean.x * Self.leanReach.x
+        let rise = Self.pitch + lean.y * Self.leanReach.y
         // The camera looks along its own -z, at the middle of the table.
         let backward = SIMD3<Float>(-sin(turn) * cos(rise), sin(rise), cos(turn) * cos(rise))
         let right = normalize(cross(.yAxis, backward))

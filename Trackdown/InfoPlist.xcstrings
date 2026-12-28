@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSMotionUsageDescription" : {
+      "comment" : "Why the app reads how the phone is tilted. Only shown if iOS ever asks about it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Modelleisenbahn bewegt sich mit, wenn du dein iPhone neigst. Trackdown speichert und sendet davon nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model railway moves along when you tilt your iPhone. Trackdown keeps and sends none of this."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le chemin de fer miniature bouge quand tu inclines ton iPhone. Trackdown n’en conserve et n’en envoie rien."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De modelspoorbaan beweegt mee als je je iPhone kantelt. Trackdown bewaart en verstuurt daar niets van."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -31,8 +31,20 @@ A ride or change too short to see gets a least length, so the railway is approxi
 | A guess | Its trains leave the dot one after the other and the platforms rise as they pass, longer the longer the trip. |
 | The game is over | The crate tugs, lifts and flies off, and the station's clock tower rises. Only a win throws paper. |
 | Another network or puzzle | Nothing. What was still moving ends at once, and the other game is simply there. |
+| The phone is tilted | The table turns up to about 10 degrees with it ([Tilt](#tilt)). |
 
-With Reduce Motion every movement jumps to its end (`Timeline.isStill`). A movement goes on by at most 60ms per frame, so a slow device plays it slower rather than skipping it.
+With Reduce Motion every movement jumps to its end (`Timeline.isStill`) and the table does not turn. A movement goes on by at most 60ms per frame, so a slow device plays it slower rather than skipping it.
+
+## Tilt
+
+On the website the table turns with the mouse; here it turns as the phone is tilted. The camera moves the way the player's eyes do, as if the table stood behind the glass: turn the right side of the phone away and more of the railway's left shows.
+
+- **A change of grip counts, not the grip.** `Tilt` takes the way the phone is held as the rest, and a new grip becomes the rest within a few seconds. So the railway is seen from its own place whether the player sits, stands or lies down.
+- **A phone lying still draws nothing.** Changes under about 0.2 degrees are left out.
+- **Off** with Reduce Motion, in Low Power Mode, while the guess list covers the railway and while another app is in front. The sensor is off then too.
+- `DeviceMotion` reads gravity 30 times a second, with the view as Core Motion's reference body, so it follows the screen when that rotates. It asks for no permission; see [privacy.md](privacy.md#motion).
+
+The simulator has no such sensor, so tilt has to be checked on an iPhone. `TiltTests` covers the maths.
 
 ## Drawing
 
@@ -62,4 +74,4 @@ Measured at the same points in the website's still pictures, most painted faces 
 
 ## Tests
 
-`RailwayTests` covers the layout, the movements' clock, the shapes, the camera's framing and the paint correction. The drawing itself has no automated test: look at it after changing it, in light and dark. The previews in `RailwayView.swift` show no guesses, four guesses, solved and missed.
+`RailwayTests` covers the layout, the movements' clock, the shapes, the tilt, the camera's framing and the paint correction. The drawing itself has no automated test: look at it after changing it, in light and dark. The previews in `RailwayView.swift` show no guesses, four guesses, solved and missed.

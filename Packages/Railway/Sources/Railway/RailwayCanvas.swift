@@ -7,16 +7,14 @@
 
     /// Puts the railway on the screen.
     struct RailwayCanvas: UIViewRepresentable {
-        let state: RailwayState
-        let isDark: Bool
-        let isStill: Bool
+        let settings: RailwayCanvasView.Settings
         let onFailure: () -> Void
 
         func makeUIView(context: Context) -> RailwayCanvasView { RailwayCanvasView() }
 
         func updateUIView(_ view: RailwayCanvasView, context: Context) {
             view.onFailure = onFailure
-            view.settings = RailwayCanvasView.Settings(state: state, isDark: isDark, isStill: isStill)
+            view.settings = settings
         }
 
         static func dismantleUIView(_ view: RailwayCanvasView, coordinator: ()) { view.stop() }
@@ -29,7 +27,10 @@
         struct Settings: Equatable {
             var state: RailwayState
             var isDark: Bool
+            /// Whether movements jump to their end.
             var isStill: Bool
+            /// Whether the camera leans along as the phone is tilted.
+            var followsTilt: Bool
         }
 
         var settings: Settings? {
@@ -43,6 +44,7 @@
         private var renderer: RailwayRenderer?
         private var presenter: Presenter?
         private var loading: Task<Void, Never>?
+        private var tilt = Tilt()
         private var frames: FrameClock?
         /// When the last frame was drawn, or `nil` after a rest.
         private var drawnAt: TimeInterval?
@@ -65,6 +67,7 @@
         /// Ends the drawing for good.
         func stop() {
             loading?.cancel()
+            DeviceMotion.shared.stop(for: self)
             frames?.stop()
             frames = nil
             renderer = nil
@@ -98,9 +101,30 @@
             guard let scene = renderer?.scene, let settings else { return }
             if settings.isStill != previous?.isStill { scene.setStill(settings.isStill) }
             if settings.isDark != previous?.isDark { scene.setDark(settings.isDark) }
+            if settings.followsTilt != previous?.followsTilt { followTilt(settings.followsTilt) }
             scene.setState(settings.state)
             wake()
         }
+
+        // MARK: Tilt
+
+        private func followTilt(_ follows: Bool) {
+            // Back to straight on; from there the next reading is the new rest.
+            tilt = Tilt()
+            renderer?.scene.setLean(tilt.lean)
+            guard follows else {
+                DeviceMotion.shared.stop(for: self)
+                return
+            }
+            DeviceMotion.shared.start(for: self) { [weak self] gravity in
+                guard let self else { return }
+                tilt.update(gravity: gravity, after: Float(DeviceMotion.interval))
+                renderer?.scene.setLean(tilt.lean)
+                wake()
+            }
+        }
+
+        // MARK: Drawing
 
         override func layoutSubviews() {
             super.layoutSubviews()
@@ -126,7 +150,8 @@
             guard let renderer, let presenter, let metalLayer, !bounds.isEmpty,
                 let drawable = metalLayer.nextDrawable()
             else { return }
-            let interval = drawnAt.map { max(0, time - $0) } ?? 0
+            // The first frame after a rest moves on by a normal frame, or a movement would start a frame late.
+            let interval = drawnAt.map { max(0, time - $0) } ?? 1 / 60
             do {
                 try renderer.draw(into: drawable.texture, after: interval, then: presenter.nextAction())
                 presenter.present(drawable)

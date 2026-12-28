@@ -24,6 +24,10 @@ Notifications are a separate choice, off until the player turns something on, an
 
 All other notifications are delivered through Apple's push service. The token never goes to PostHog. With usage data allowed, the answer to the permission prompt does, and so does the id of a notification the player taps. That id is the same for everyone who got the notification. The website's `docs/push.md` describes the server side, and the privacy policy on the site covers it.
 
+## Motion
+
+The model railway turns along as the phone is tilted ([railway.md](railway.md#tilt)). For that the app reads the direction of gravity from Core Motion while the railway is on screen. Only the last few seconds count, in memory; nothing is stored or sent, so it is not data the app collects. Reading it asks for no permission. `NSMotionUsageDescription` (`Config/Base.xcconfig`, translated in `Trackdown/InfoPlist.xcstrings`) is there in case iOS ever does. Where iOS gives the app no readings, the railway stays still.
+
 ## No tracking
 
 The app does not track in Apple's sense: no advertising, no data brokers, no linking with data from other apps or sites. It does not read the IDFA, does not link AdSupport or AppTrackingTransparency, and has no `NSUserTrackingUsageDescription`. There is no App Tracking Transparency prompt, and none is needed.

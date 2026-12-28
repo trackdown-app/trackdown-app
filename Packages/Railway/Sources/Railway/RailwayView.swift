@@ -8,18 +8,23 @@ import SwiftUI
 /// `TrackdownColor.hero`, the ground it is drawn on.
 public struct RailwayView: View {
     private let state: RailwayState
+    private let isCovered: Bool
     private let onFailure: () -> Void
+    @State private var isSavingPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     /// How long the crate takes to lift off the station, so a screen can wait for it.
     public static let endingDuration: Duration = .milliseconds(1500)
 
     /// - Parameters:
     ///   - state: What the railway shows.
+    ///   - isCovered: Whether something else on the screen hides the railway, so it need not follow the phone.
     ///   - onFailure: Called when this device cannot draw the railway, so the screen can go on without it.
-    public init(state: RailwayState, onFailure: @escaping () -> Void = {}) {
+    public init(state: RailwayState, isCovered: Bool = false, onFailure: @escaping () -> Void = {}) {
         self.state = state
+        self.isCovered = isCovered
         self.onFailure = onFailure
     }
 
@@ -27,7 +32,9 @@ public struct RailwayView: View {
         Group {
             #if os(iOS)
                 RailwayCanvas(
-                    state: state, isDark: colorScheme == .dark, isStill: reduceMotion, onFailure: onFailure)
+                    settings: RailwayCanvasView.Settings(
+                        state: state, isDark: colorScheme == .dark, isStill: reduceMotion, followsTilt: followsTilt),
+                    onFailure: onFailure)
             #else
                 // The macOS build only exists so the package's tests run on the host.
                 Color.clear
@@ -35,6 +42,17 @@ public struct RailwayView: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSProcessInfoPowerStateDidChange) {
+                isSavingPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
+        }
+    }
+
+    /// Whether the railway turns along as the phone is tilted: not for a player who asks for less motion, nor while the
+    /// phone saves power, the railway is out of sight or another app is in front.
+    private var followsTilt: Bool {
+        !reduceMotion && !isSavingPower && !isCovered && scenePhase == .active
     }
 }
 

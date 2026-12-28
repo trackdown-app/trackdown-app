@@ -103,8 +103,8 @@ struct RailwayModelTests {
 @Suite("Railway camera")
 struct RailwayCameraTests {
     /// Where a point on the table lands in a view of `size`, from -1 to 1 in both directions.
-    private func place(_ point: SIMD3<Float>, in size: CGSize) -> SIMD2<Float> {
-        let camera = RailwayCamera(size: size)
+    private func place(_ point: SIMD3<Float>, in size: CGSize, lean: SIMD2<Float> = .zero) -> SIMD2<Float> {
+        let camera = RailwayCamera(size: size, lean: lean)
         let seen = camera.transform.inverse * SIMD4(point, 1)
         let halfHeight = camera.visibleHeight / 2
         return [seen.x / (halfHeight * Float(size.width / size.height)), seen.y / halfHeight]
@@ -123,6 +123,24 @@ struct RailwayCameraTests {
             let spot = place(point, in: size)
             #expect(abs(spot.x) <= 1 && abs(spot.y) <= 1, "\(point) at \(spot)")
         }
+    }
+
+    @Test(
+        "Keeps the crate's question mark in view however far the phone is tilted",
+        arguments: [SIMD2<Float>(1, 1), [1, -1], [-1, 1], [-1, -1]])
+    func keepsQuestionMarkInView(lean: SIMD2<Float>) {
+        let crate = RailwayModel.crateSize
+        let spot = place(
+            [crate.x / 2, crate.y / 2, crate.z / 2], in: CGSize(width: 393, height: 330), lean: lean)
+        #expect(abs(spot.x) < 0.95 && abs(spot.y) < 0.95)
+    }
+
+    @Test("Turns the table as the camera leans")
+    func parallax() {
+        let size = CGSize(width: 393, height: 330)
+        let far = SIMD3<Float>(-5, 0, -20)
+        #expect(place(far, in: size, lean: [1, 0]).x < place(far, in: size).x)
+        #expect(place([0, 5, 0], in: size, lean: [0, 1]).y < place([0, 5, 0], in: size).y)
     }
 }
 
