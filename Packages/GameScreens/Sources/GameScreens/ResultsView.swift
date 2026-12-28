@@ -220,8 +220,8 @@ private struct ResultsActions: View {
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-        .tint(TrackdownColor.ink)
-        .foregroundStyle(TrackdownColor.background)
+        .tint(TrackdownColor.action)
+        .foregroundStyle(TrackdownColor.onAction)
         .disabled(model.shareText == nil)
     }
 

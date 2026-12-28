@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// Brand colors from the Trackdown brand sheet.
+/// Brand colors, shared with trackdown.nl: signal yellow by day and indigo by night, with quiet ground around the trips.
 ///
-/// Each color has a light and a dark value in `Colors.xcassets` and follows the system
-/// appearance. Text pairs (``ink`` and ``muted`` on ``background`` or ``surface``, ``onLine`` on
-/// the line colors) meet 4.5:1 contrast in both themes; `DesignSystemTests` checks this.
+/// Each color has a light and a dark value in `Colors.xcassets` and follows the system appearance. The values are those
+/// of the website's `docs/design-system.md`; change them together. Text pairs (``ink`` and ``muted`` on ``background``
+/// or ``surface``, ``ink`` and ``heroMuted`` on ``hero``, ``onAction`` on ``action``, ``onLine`` on the line colors)
+/// meet 4.5:1 contrast in both themes; `DesignSystemTests` checks this.
 public enum TrackdownColor {
-    /// Map paper: the screen background.
+    /// The screen background.
     public static let background = Color("Background", bundle: .module)
     /// Cards, list groups, input fields and the mystery-station bar.
     public static let surface = Color("Surface", bundle: .module)
-    /// Primary text, guess dots and actions.
+    /// Primary text and guess dots.
     public static let ink = Color("Ink", bundle: .module)
     /// Secondary text.
     public static let muted = Color("Muted", bundle: .module)
@@ -22,6 +23,20 @@ public enum TrackdownColor {
     public static let empty = Color("Empty", bundle: .module)
     /// Time grid lines behind the trips. Not for text.
     public static let grid = Color("Grid", bundle: .module)
+
+    /// The tint of a screen's main button: ink by day, signal yellow by night. Its label is ``onAction``.
+    public static let action = Color("Action", bundle: .module)
+    /// The label of a main button, on ``action``.
+    public static let onAction = Color("OnAction", bundle: .module)
+
+    /// The ground under the model railway: signal yellow by day, indigo by night. Takes ``ink`` and ``heroMuted`` text.
+    public static let hero = Color("Hero", bundle: .module)
+    /// Secondary text on ``hero``.
+    public static let heroMuted = Color("HeroMuted", bundle: .module)
+    /// A tint a little off ``hero``, for something that stands out on it.
+    public static let heroSoft = Color("HeroSoft", bundle: .module)
+    /// Hairlines and guesses not used yet, on ``hero``. Not for text.
+    public static let heroRule = Color("HeroRule", bundle: .module)
 
     /// The first train of a trip.
     public static let line1 = Color("Line1", bundle: .module)
