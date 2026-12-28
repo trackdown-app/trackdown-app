@@ -2,6 +2,7 @@ import Analytics
 import DesignSystem
 import GameCore
 import Notifications
+import Railway
 import SwiftUI
 
 /// Game instructions, an example clue, and the way to the Notifications and Privacy settings.
@@ -25,7 +26,7 @@ public struct HowToPlaySheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         HowToPlayRules()
-                        HowToPlayExample()
+                        HowToPlayExample(network: network)
                         Button {
                             dismiss()
                         } label: {
@@ -133,22 +134,55 @@ private struct HowToPlayRule<Content: View>: View {
     }
 }
 
+/// The example played out on the model railway: the tracks are laid first, then the example's trains run in, as they do
+/// after a guess. Not at the text sizes that need the room themselves, nor where it cannot be drawn.
+private struct HowToPlayRailway: View {
+    let network: Network
+    let trip: GuessTrip
+    @State private var hasGuessed = false
+    @State private var hasNoRailway = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize || hasNoRailway {
+            EmptyView()
+        } else {
+            RailwayView(
+                state: RailwayState(
+                    puzzle: GameKey(network: network, number: 0), guesses: hasGuessed ? [trip] : [], status: .playing)
+            ) {
+                hasNoRailway = true
+            }
+            .aspectRatio(1.3, contentMode: .fit)
+            .background { TrackdownColor.hero }
+            .clipShape(.rect(cornerRadius: 16))
+            .task {
+                // Once the tracks are there.
+                try? await Task.sleep(for: .seconds(1.5))
+                hasGuessed = true
+            }
+        }
+    }
+}
+
 private struct HowToPlayExample: View {
+    let network: Network
+
+    /// The trip from Maastricht that the text below it explains.
+    private static let steps: [TripStep] = [
+        .ride(train: "IC", minutes: 122),
+        .change(station: nil, minutes: 6),
+        .ride(train: "IC", minutes: 17),
+    ]
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("For example", bundle: .module, comment: "Heading above the example train journey clue.")
                 .font(TrackdownFont.title3)
                 .foregroundStyle(TrackdownColor.ink)
                 .accessibilityAddTraits(.isHeader)
-            TripLine(
-                station: "Maastricht",
-                steps: [
-                    .ride(train: "IC", minutes: 122),
-                    .change(station: nil, minutes: 6),
-                    .ride(train: "IC", minutes: 17),
-                ],
-                stationName: { $0.rawValue }
-            )
+            HowToPlayRailway(network: network, trip: GuessTrip(guess: "mt", correct: false, steps: Self.steps))
+            TripLine(station: "Maastricht", steps: Self.steps, stationName: { $0.rawValue })
             Text(
                 "From Maastricht, ride an Intercity for 2 hours and 2 minutes, change at a hidden station with a 6-minute wait, then ride another Intercity for 17 minutes. The mystery station is at the end of the line.",
                 bundle: .module,

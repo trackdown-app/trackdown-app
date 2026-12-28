@@ -20,6 +20,10 @@ The website's side is [`docs/railway.md` in trackdown-website](https://github.co
 - **It leaves** at accessibility text sizes, in iPhone Duo's tabletop pose, at a compact height, and when it cannot be drawn. The guess list has the whole screen then.
 - **The ending.** `RailwayView.endingDuration` after the last guess the results open. They open right away with Reduce Motion, with VoiceOver and where there is no railway. "See results" does not wait either. A finished game that is opened again shows the station without the lift.
 
+## In How to play
+
+The Maastricht example runs in on a small railway of its own, above the trip line that the text explains. It leaves at accessibility text sizes and when it cannot be drawn.
+
 ## The tracks
 
 `RailwayLayout` lays a trip on its track:
